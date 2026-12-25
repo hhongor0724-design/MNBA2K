@@ -18,6 +18,20 @@ button{cursor:pointer;border:0}
 [hidden]{display:none!important}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#hl{position:fixed;inset:0;z-index:30;color:#fff;cursor:pointer;overflow:hidden;--k:#d3202b}
+#hl .bt,#hl .bb{position:absolute;left:0;right:0;height:9%;background:#000}#hl .bt{top:0}#hl .bb{bottom:0}
+#hl .hh{position:absolute;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));top:0;height:9%;min-height:44px;display:flex;align-items:center;gap:12px;font-size:15px}
+#hl .hh b{font:600 18px/1 Oswald,sans-serif}#hl .hh span{opacity:.75;font-variant-numeric:tabular-nums}#hl .hh button{margin-left:auto;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid #ffffff59;background:#00000066;color:#fff;font-size:15px}
+#hlI{position:absolute;left:max(4%,env(safe-area-inset-left));bottom:12%;display:flex;align-items:stretch;background:#0b0f15e0;border-left:6px solid var(--k);max-width:92%;animation:hlin .45s cubic-bezier(.2,.7,.2,1) both}
+#hlI em{font:700 clamp(34px,6vw,64px)/1 Oswald,sans-serif;padding:10px 6px 10px 14px;align-self:center}#hlI>div{padding:10px 16px 10px 8px;display:grid;gap:3px;align-content:center}
+#hlI b{font:700 clamp(22px,3.4vw,38px)/1.05 Oswald,sans-serif}#hlT{font-size:clamp(14px,1.7vw,19px)}#hlI small{display:flex;gap:10px;font-size:13px;opacity:.75;font-variant-numeric:tabular-nums}
+#hlP{display:grid;place-items:center;min-width:1.9em;padding:0 10px;background:#f4f6fa;color:#0b0f15;font:700 clamp(30px,5vw,54px)/1 Oswald,sans-serif;font-variant-numeric:tabular-nums}#hlP.on{animation:hlp .5s ease-out}
+#hlW{position:absolute;inset:-5% -40%;background:var(--k);transform:skewX(-14deg) translateX(-130%);animation:hlw .55s ease-in-out both;pointer-events:none}
+@keyframes hlin{from{opacity:0;transform:translateX(-24px)}}@keyframes hlp{30%{transform:scale(1.18)}}@keyframes hlw{from{transform:skewX(-14deg) translateX(0)}to{transform:skewX(-14deg) translateX(130%)}}
+@media(max-height:480px){#hlI{bottom:11%}#hlI em{padding:6px 4px 6px 10px}#hlI>div{padding:6px 12px 6px 6px}}
+@media(prefers-reduced-motion:reduce){#hlI,#hlP.on{animation:none}#hlW{display:none}}
+#hl[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -162,7 +176,8 @@ button{cursor:pointer;border:0}
 <div class="dlg" id="vod" hidden><div class="box"><h2>Зарлагчийн хоолой</h2><p>Өгүүлбэр бүрийг өөрөө уншиж бичих, эсвэл бэлэн дууны файл оруулна. Бичсэн хоолой тоглолтын үеэр заалны цуурайтай сонсогдоно.</p><div id="voL"></div><p id="voE" role="alert"></p><div class="row"><button class="big" data-x="vod">Болсон</button></div></div></div>
 <div class="dlg" id="abt" hidden><div class="box"><h2>Тухай</h2><p>Лигийн 10 баг, 2026–27, зөвхөн монгол тоглогчид. Бүрэлдэхүүн, дундаж үзүүлэлт: asia-basket.com. Рейтингийг оноо, самбар, дамжуулалтын дунджаас тооцсон, албан ёсных биш. Төрх нь бодит биш. Биеийн загвар: MakeHuman. Хөдөлгөөн: CMU Mocap. Фэнүүдэд зориулсан тоглоом. Лиг, баг, M Bank, NBA, 2K-ийн албан ёсны тоглоом биш, тэдэнтэй холбоогүй.</p><div class="row"><button class="big" data-x="abt">Хаах</button></div></div></div>
 <div class="dlg" id="tmd" hidden><div class="box"><div class="hd"><h2 id="tmH"></h2><div class="row"><button class="sec" id="tmX">Ядарсныг солих</button><button class="big" id="tmG">Үргэлжлүүлэх</button></div></div><p id="tmI" role="status"></p><div class="tmg"><div><h3>Талбай дээр</h3><div id="tmL"></div></div><div><h3>Сандал дээр</h3><div id="tmR"></div></div></div></div></div>
-<div class="dlg" id="fin" hidden><div class="box"><h2 id="fh"></h2><div class="sco" id="fs"></div><div id="ft"></div><div class="row"><button class="big" id="again">Дахин тоглох</button><button class="sec" id="home">Цэс</button></div></div></div>
+<div class="dlg" id="fin" hidden><div class="box"><h2 id="fh"></h2><div class="sco" id="fs"></div><div id="ft"></div><div class="row"><button class="big" id="again">Дахин тоглох</button><button class="sec" id="hlB" hidden>Онцлох мөчүүд</button><button class="sec" id="home">Цэс</button></div></div></div>
+<div id="hl" hidden><i class="bt"></i><i class="bb"></i><div class="hh"><b>Онцлох мөчүүд</b><span id="hlC"></span><button id="hlX">Алгасах</button></div><div id="hlI"><em id="hlO"></em><div><b id="hlN"></b><span id="hlT"></span><small><span id="hlS"></span><span id="hlQ"></span></small></div><strong id="hlP"></strong></div><div id="hlW"></div></div>
 <div class="dlg" id="opt" hidden><div class="box" style="width:min(520px,100%)"><h2>Тохиргоо</h2><div class="opts">
   <label>Street, хожих оноо<select id="oTg"><option>5</option><option>7</option><option>11</option><option>15</option><option>21</option><option>30</option></select></label><label>Street, хугацаа<select id="oSm"><option value="5">5 минут</option><option value="10">10 минут</option></select></label>
   <label>5 × 5, нэг үе<select id="oMin"><option value="1">1 минут</option><option value="2">2 минут</option><option value="4">4 минут</option></select></label>
@@ -1186,8 +1201,78 @@ let nW=0;function hud(dt){sayT-=dt;banT-=dt;fbT-=dt;if(sayT<0)$('say').style.opa
  {const e=$('ic');if(icon&&B.o===ctl){const L=mates(ctl);while(e.children.length<L.length)e.append(document.createElement('b'));L.forEach((q,i)=>{const[u,v]=scr(q.x,q.y+2.45,q.z);e.children[i].textContent=i+1;e.children[i].hidden=false;put(e.children[i],u-15,v-30)});for(let i=L.length;i<e.children.length;i++)e.children[i].hidden=true}else{icon=false;for(const c of e.children)c.hidden=true}}
  if(fbT>0)put($('fb'),Math.min(x+72,vw-170),y+14)}
 const nEnd=()=>{if(NET.q.length)nSend('e',NET.q.splice(0));nSend('e',[['end']])};
-function final(){vo('end');$('again').textContent=NET.g?'Найз дахин эхлүүлнэ':'Дахин тоглох';$('again').disabled=!!NET.g;const w=G.sc[0]>G.sc[1],rw=reward(),tr=G.mode==='train',d=G.dr;$('fh').textContent=tr?DR[d.k].n:G.tm[w?0:1].n+' яллаа'+(w?'!':'');$('fs').textContent=tr?d.ok+' / '+d.i:G.sc[0]+' : '+G.sc[1];
+function final(){G.rwd=reward();if(HR&&HR.P)hlCut();if(hlHas())hlPlay(fin0);else fin0()}
+function fin0(){vo('end');$('hud').hidden=false;$('hlB').hidden=!hlHas();$('again').textContent=NET.g?'Найз дахин эхлүүлнэ':'Дахин тоглох';$('again').disabled=!!NET.g;const w=G.sc[0]>G.sc[1],rw=G.rwd||[],tr=G.mode==='train',d=G.dr;$('fh').textContent=tr?DR[d.k].n:G.tm[w?0:1].n+' яллаа'+(w?'!':'');$('fs').textContent=tr?d.ok+' / '+d.i:G.sc[0]+' : '+G.sc[1];
  const L=G.box.concat(G.pl).sort((a,b)=>a.t-b.t);$('ft').innerHTML=(rw.length?`<p class="rw">${rw.map(esc).join('<br>')}</p>`:'')+(tr?'':`<table><thead><tr><th>Тоглогч</th><th>Оноо</th><th>Самб.</th><th>Дамж.</th><th>Булаа.</th><th>Хаалт</th><th>Алдаа</th></tr></thead><tbody>${L.map(p=>`<tr><td>${esc(G.half?(p.t?'Өрс.':'Та'):G.tm[p.t].s)} ${esc(p.d.n)}</td><td><b>${p.s.pts}</b></td><td>${p.s.reb}</td><td>${p.s.ast}</td><td>${p.s.stl}</td><td>${p.s.blk}</td><td>${p.s.pf||0}</td></tr>`).join('')}</tbody></table>`);$('fin').hidden=false;$('again').focus()}
+
+/* ================= ОНЦЛОХ МӨЧҮҮД: тоглолтын турш сүүлийн хэдэн секундийн байрлалыг санаж, оноо орсон мөчийг тоглолтын дараа киноны өнцгөөс харуулна ================= */
+const HLN=150,HLR=30;let HR=null,HP=null;const hq=new T.Quaternion(),hq2=new T.Quaternion(),hv=new T.Vector3(),hv2=new T.Vector3(),hv3=new T.Vector3();
+function hlReset(){HR=null;if(HP)hlEnd(true)}
+function hlRec(dt){if(!MC||!G.user||G.mode==='train'||G.intro>0||!G.on)return;const N=G.pl.length,nb=BO.length;if(!N)return;
+ if(!HR||HR.N!==N||HR.pl!==G.pl){HR={N,nb,pl:G.pl,a:0,n:0,T:0,L:[],P:null,F:new Float32Array(HLN*N*10),Q:new Int16Array(HLN*N*nb*4),M:new Float32Array(HLN*8),sc:G.sc.slice(),pts:G.pl.map(p=>[p.d,p.s.pts]),la:G.pl.map(()=>null),lm:G.pl.map(()=>null)}}
+ const H=HR;H.T+=dt;H.a+=dt;
+ G.pl.forEach((p,i)=>{const a=p.act;if(a&&(a.k==='fin'||a.k==='shoot'))H.la[i]={t:H.T,dk:a.k==='fin'&&a.dunk,cl:a.k==='fin'?a.cl:null,ty:a.k==='shoot'?a.ty:null,k:a.k};if(p.mv&&!p.mv.auto)H.lm[i]={t:H.T,k:p.mv.k}});
+ if(H.a>=1/HLR-.002){H.a=H.a>.1?0:Math.max(0,H.a-1/HLR);const f=H.n%HLN,M=H.M,m=f*8;M[m]=H.T;M[m+1]=ballO.position.x;M[m+2]=ballO.position.y;M[m+3]=ballO.position.z;M[m+4]=B.m==='held'&&B.o?G.pl.indexOf(B.o):-1;M[m+5]=G.ck;M[m+6]=G.sh;M[m+7]=ballO.visible?1:0;
+  for(let i=0;i<N;i++){const b=G.pl[i].b,g=b.g,h=b.B.hip.position,o=(f*N+i)*10,F=H.F;F[o]=g.position.x;F[o+1]=g.position.y;F[o+2]=g.position.z;F[o+3]=g.quaternion.x;F[o+4]=g.quaternion.y;F[o+5]=g.quaternion.z;F[o+6]=g.quaternion.w;F[o+7]=h.x;F[o+8]=h.y;F[o+9]=h.z;let q=(f*N+i)*H.nb*4;for(let k=0;k<H.nb;k++){const r=b.B[BO[k]].quaternion;H.Q[q++]=r.x*32767;H.Q[q++]=r.y*32767;H.Q[q++]=r.z*32767;H.Q[q++]=r.w*32767}}
+  H.n++}
+ /* оноо нэмэгдсэнийг онооны самбараас мэднэ: зочны талд ч ажиллана */
+ const up=G.sc[0]+G.sc[1]-H.sc[0]-H.sc[1];if(up>0){const t=G.sc[0]>H.sc[0]?0:1,pt=G.sc[t]-H.sc[t];let k=G.pl.findIndex((p,i)=>p.t===t&&H.pts[i][0]===p.d&&p.s.pts>H.pts[i][1]);if(k>=0&&G.st!=='ft'&&H.st!=='ft'&&!(pt===1&&!G.half)&&up===pt){if(H.P)hlCut();const a=H.la[k]&&H.T-H.la[k].t<3.2?H.la[k]:null,mv=H.lm[k]&&H.T-H.lm[k].t<3.4?H.lm[k].k:null,x=hx(t),lead=G.sc[t]-G.sc[1-t];
+   let r=a&&a.dk?5:a&&a.cl?4:pt===(G.half?2:3)?3.4:a&&a.ty==='fa'?3:2;if(/roll|spin|cross|legs|behind/.test(mv||''))r+=1;if(lead>0&&lead<=pt)r+=.7;if(G.end||(!G.half&&G.q>=4||G.half)&&G.ck<25)r+=1.6;if(HU(G.pl[k])||G.pl[k].t===WH)r+=.6;
+   H.P={t0:H.T,end:H.T+.95,k,t,pt,h:x,r,a,mv,sc:G.sc.slice(),q:G.q,half:G.half,big:G.half?pt===2:pt===3}}
+  H.sc=G.sc.slice()}else if(up<0)H.sc=G.sc.slice();
+ G.pl.forEach((p,i)=>{H.pts[i][0]=p.d;H.pts[i][1]=p.s.pts});H.st=G.st;
+ if(H.P&&H.T>=H.P.end)hlCut()}
+function hlCut(){const H=HR,P=H&&H.P;if(!P)return;H.P=null;const n=Math.min(H.n,HLN),s=H.n-n,M=H.M;if(n<30)return;
+ /* бөмбөг гараас гарсан мөч */
+ let rel=-1;for(let i=H.n-1;i>=s;i--){const m=(i%HLN)*8;if(M[m]<P.t0&&M[m+4]===P.k){rel=M[m];break}}if(rel<0||P.t0-rel>2.6)rel=P.t0-1;
+ const from=rel-(P.a&&P.a.k==='fin'?2.1:1.7);let i0=s;while(i0<H.n-20&&M[(i0%HLN)*8]<from)i0++;
+ /* тоглолт зогсоод тоглогчид шилжсэн үсрэлтээс өмнөхийг хаяна */
+ for(let i=i0+1;i<H.n;i++){if(M[(i%HLN)*8]>=P.t0)break;for(let k=0;k<H.N;k++){const a=((i-1)%HLN*H.N+k)*10,b=(i%HLN*H.N+k)*10;if(hyp(H.F[a]-H.F[b],H.F[a+2]-H.F[b+2])>.7){i0=i;break}}}
+ const c=H.n-i0;if(c<24)return;const C=Object.assign(P,{n:c,N:H.N,nb:H.nb,rel,F:new Float32Array(c*H.N*10),Q:new Int16Array(c*H.N*H.nb*4),M:new Float32Array(c*8),d:G.pl.map(p=>p.d),T_:G.pl.map(p=>p.t),nm:G.pl[P.k].d.n,no:G.pl[P.k].d.num});
+ for(let i=0;i<c;i++){const f=(i0+i)%HLN;C.F.set(H.F.subarray(f*H.N*10,(f+1)*H.N*10),i*H.N*10);C.Q.set(H.Q.subarray(f*H.N*H.nb*4,(f+1)*H.N*H.nb*4),i*H.N*H.nb*4);C.M.set(M.subarray(f*8,f*8+8),i*8)}
+ H.L.push(C);if(H.L.length>5){let w=0;H.L.forEach((q,i)=>{if(q.r<H.L[w].r)w=i});H.L.splice(w,1)}}
+const hlHas=()=>!!(HR&&HR.L.length&&HR.pl===G.pl);
+const HLM={roll:'Нуруугаараа эргээд',spin:'Эргэлт',cross:'Кроссовер',legs:'Хөл хооронд дрибл',behind:'Нуруу ардуур дрибл'};
+function hlTxt(c){const a=c.a,s=a&&a.dk?'Данк':a&&a.cl&&FLY[a.cl]?FLY[a.cl]:a&&a.k==='fin'?'Лэйап':c.big?c.pt+' онооны шидэлт':a&&TYN[a.ty]?TYN[a.ty]:'Шидэлт',m=HLM[c.mv];return m&&!(a&&/pu|ss|sb|jb/.test(a.ty||'')&&!c.big&&0)?m+', '+s.toLowerCase():s}
+function hlPlay(cb){if(!hlHas())return cb&&cb();relAll();if(CN)cineOff();HP={cb,i:-1,L:HR.L.slice(),X:new Map(),t:0,pv:G.pl.map(p=>p.b.g.visible)};$('fin').hidden=true;$('hud').hidden=true;$('hl').hidden=false;ring.visible=false;mk1.visible=false;music(true);hlNext()}
+function hlEnd(q){const h=HP;if(!h)return;HP=null;$('hl').hidden=true;$('hl').classList.remove('w');for(const b of h.X.values()){scene.remove(b.g);b.dispose()}G.pl.forEach(p=>{p.b.g.visible=true;p.an=null});ballO.visible=true;if(!q){music(false);h.cb&&h.cb()}}
+/* сэлгээгээр гарсан тоглогчийн биеийг тухайн клипт түр үүсгэнэ */
+function hlBody(c,i){const p=G.pl[i];if(p.d===c.d[i])return p.b;const k=c.d[i];let b=HP.X.get(k);if(!b){b=Human.make(G.tm[c.T_[i]],k,p.i);refl(b.g);scene.add(b.g);HP.X.set(k,b)}return b}
+function hlNext(){const h=HP;if(!h)return;if(++h.i>=h.L.length)return hlEnd();const c=h.c=h.L[h.i];h.B=c.d.map((_,i)=>hlBody(c,i));G.pl.forEach(p=>p.b.g.visible=h.B.includes(p.b));for(const b of h.X.values())b.g.visible=h.B.includes(b);
+ h.t=c.M[0];h.cam=0;h.net=0;h.f0=-1;h.last=0;h.done=0;
+ const $t=(i,v)=>$(i).textContent=v;$t('hlN',c.nm);$t('hlO',c.no??'');$t('hlT',hlTxt(c));$t('hlP','+'+c.pt);$t('hlS',c.half?c.sc[0]+' : '+c.sc[1]:G.tm[0].s+' '+c.sc[0]+' : '+c.sc[1]+' '+G.tm[1].s);$t('hlQ',c.half?'':c.q>4?'Нэмэлт цаг':c.q+'-р үе');$t('hlC',(h.i+1)+' / '+h.L.length);$('hl').style.setProperty('--k',G.tm[c.t].c);const e=$('hlI');e.style.animation='none';e.offsetWidth;e.style.animation='';const w=$('hlW');w.style.animation='none';w.offsetWidth;w.style.animation='';
+ /* өнцөг: ойрын довтолгоог доороос, шагналын доороос; холын шидэлтийг шидэгчийн араас */
+ const P=t=>hlAt(c,t,c.k,[]),s=Math.sign(c.h),r=P(c.rel),q=P(Math.max(c.M[0],c.rel-.9)),d=hyp(c.h-r[0],r[2]);h.s=s;h.far=d>4.6;h.st=h.far?(h.i%2?1:0):(h.i%2?2:3);
+ const free=g=>{let m=9;for(const t of[c.rel-.7,c.rel-.2,c.rel+.15]){const a=P(t);hlPos(hv,c,a,g,h);for(let i=0;i<c.N;i++)if(i!==c.k){const o=hlAt(c,t,i,[]),vx=hv.x-a[0],vz=hv.z-a[2],l=vx*vx+vz*vz||1,u=cl(((o[0]-a[0])*vx+(o[2]-a[2])*vz)/l,0,1);m=Math.min(m,hyp(a[0]+vx*u-o[0],a[2]+vz*u-o[2])+(u<.12?.6:0))}}return m};
+ const pr=(r[2]>=0?1:-1);h.g=free(pr)>=free(-pr)-.25?pr:-pr}
+/* бичлэгийн t дэх тоглогчийн байрлал */
+function hlIx(c,t){let a=0,b=c.n-1;while(b-a>1){const m=a+b>>1;if(c.M[m*8]<=t)a=m;else b=m}const x=c.M[a*8],y=c.M[b*8];return[a,b,cl((t-x)/(y-x||1),0,1)]}
+function hlAt(c,t,i,o){const[a,b,u]=hlIx(c,t),A=(a*c.N+i)*10,D=(b*c.N+i)*10;for(let k=0;k<3;k++)o[k]=lerp(c.F[A+k],c.F[D+k],u);return o}
+function hlPos(v,c,a,g,h){const s=h.s,dx=c.h-a[0],dz=-a[2],l=hyp(dx,dz)||1,ux=dx/l,uz=dz/l,sx=-uz*g*s,sz=ux*g*s;
+ if(h.st===0)v.set(a[0]-ux*3.3+sx*1.8,1.45,a[2]-uz*3.3+sz*1.8);          // шидэгчийн араас, доороос
+ else if(h.st===1)v.set(a[0]+ux*1.2+sx*3.6,1.15,a[2]+uz*1.2+sz*3.6);      // хажуу урдаас
+ else if(h.st===2)v.set(c.h-s*2.9,.95,g*3.7);                              // сагсны хажуугаас, газраас
+ else v.set(lerp(a[0],c.h,.25)-ux*2.1+sx*3.5,1.1,lerp(a[2],0,.25)-uz*2.1+sz*3.5); // дагаж явах доод камер
+ const st=envK==='street';v.x=cl(v.x,G.half?3:-14.6,14.6);v.z=cl(v.z,st?-7.2:-8.2,st?7.2:8.2);return v}
+function hlStep(dt){const h=HP,c=h.c;G.time=(G.time||0)+dt;
+ /* хурд: шидэх мөч ба орох мөчид удааширна */
+ const t=h.t,a=1-smo(.12,.42,Math.abs(t-c.rel+.12)),b=1-smo(.12,.34,Math.abs(t-c.t0+.03)),v=lerp(1,.34,Math.max(a,b*.8));h.t+=dt*v;
+ const end=c.M[(c.n-1)*8];if(h.t>=end){h.t=end;h.done+=dt;if(h.done>.12){hlNext();if(!HP)return;return hlStep(0)}}
+ const[i0,i1,u]=hlIx(c,h.t);
+ for(let i=0;i<c.N;i++){const y=h.B[i],g=y.g,A=(i0*c.N+i)*10,D=(i1*c.N+i)*10,F=c.F;g.position.set(lerp(F[A],F[D],u),lerp(F[A+1],F[D+1],u),lerp(F[A+2],F[D+2],u));hq.set(F[A+3],F[A+4],F[A+5],F[A+6]);hq2.set(F[D+3],F[D+4],F[D+5],F[D+6]);g.quaternion.copy(hq.slerp(hq2,u));y.B.hip.position.set(lerp(F[A+7],F[D+7],u),lerp(F[A+8],F[D+8],u),lerp(F[A+9],F[D+9],u));
+  let p=(i0*c.N+i)*c.nb*4,q=(i1*c.N+i)*c.nb*4;for(let k=0;k<c.nb;k++,p+=4,q+=4){hq.set(c.Q[p],c.Q[p+1],c.Q[p+2],c.Q[p+3]).normalize();hq2.set(c.Q[q],c.Q[q+1],c.Q[q+2],c.Q[q+3]).normalize();y.B[BO[k]].quaternion.copy(hq.slerp(hq2,u))}}
+ const m=c.M,A=i0*8,D=i1*8,by=B.y;B.x=lerp(m[A+1],m[D+1],u);B.y=lerp(m[A+2],m[D+2],u);B.z=lerp(m[A+3],m[D+3],u);const own=m[A+4];B.m=own>=0?'held':'drop';B.o=null;ballO.position.set(B.x,B.y,B.z);ballO.visible=true;if(own<0&&dt)ballO.rotateX(-dt*v*9);
+ if(own>=0&&B.y<.22&&by>=.22)S.drib();G.ck=m[A+5];G.sh=m[A+6];
+ if(!h.net&&h.t>=c.t0){h.net=1;const n=nets.find(n=>n.s===Math.sign(c.h)&&(envK==='street')===!!n.st);if(n)n.t=1;S.net();G.cheer=1;if(envK!=='street')roar(.5,2.2);$('hlP').classList.remove('on');$('hlP').offsetWidth;$('hlP').classList.add('on')}
+ for(const n of nets){n.g.visible=(envK==='street')===!!n.st&&(!!n.st||Math.abs(cam.position.x)<13||Math.sign(cam.position.x)!==n.s);netUp(n,dt*v)}G.cheer=Math.max(0,G.cheer-dt*.35);cw+=dt*(4+G.cheer*7);U.uT.value+=dt;U.uC.value+=((G.cheer>.25?1.25:0)-U.uC.value)*Math.min(1,dt*3);paintSC();
+ /* камер */
+ const p=hlAt(c,Math.min(h.t,c.t0+.15),c.k,[]),fl=smo(c.rel-.05,c.rel+.35,h.t),near=smo(c.t0-.5,c.t0,h.t);hlPos(hv,c,p,h.g,h);const by2=Math.min(B.y,4.6);
+ hv2.set(p[0],1.25+p[1]*.8,p[2]);if(h.far){hv2.lerp(hv3.set(c.h,2.75,0),fl*.92);hv.lerp(hv3.set(c.h-h.s*4.6,1.5,h.g*2.8),smo(c.rel+.2,c.t0+.1,h.t)*.85)}else{hv2.y=lerp(hv2.y,by2,.28+.20*near);hv2.x=lerp(hv2.x,lerp(B.x,c.h,.5),.25+.35*near);hv2.z=lerp(hv2.z,B.z*.6,.25+.35*near)}
+ if(!h.cam){h.cam=1;h.cp=hv.clone();h.cl=hv2.clone()}else{const k=1-Math.exp(-dt*(3.2+v*2.2)),k2=1-Math.exp(-dt*(6+v*5));h.cp.lerp(hv,k);h.cl.lerp(hv2,k2)}
+ cam.position.copy(h.cp);cam.up.set(0,1,0);const pt=vw<vh;cam.fov=(pt?64:46)-near*4;cam.updateProjectionMatrix();look.copy(h.cl);cam.lookAt(look);
+ const w=envK!=='street'&&cam.position.z<4;if(nearG)nearG.visible=w;(crowdM.near||[]).forEach(o=>o.visible=w);for(const n of nearB)n.visible=w;ring.visible=false;
+ /* камерын өмнө тулсан бусад хүнийг нуана */
+ for(let i=0;i<c.N;i++){const g=h.B[i].g,d=hyp(g.position.x-cam.position.x,g.position.z-cam.position.z);g.visible=i===c.k||d>(g.visible?1.25:1.45)}}
 
 /* ---------- Удирдлага ---------- */
 const K={};let paused=false,playing=false,stick=null,sprintT=false,protT=false;
@@ -1286,9 +1371,9 @@ let evS=null,evT=0;function evTick(dt){if((evT-=dt)<0&&evT>-1){$('ev').classList
 addEventListener('contextmenu',e=>{if(e.target.closest('#touch'))e.preventDefault()});
 const showTouch=()=>{$('touch').hidden=false;$('hud').classList.add('t')};if(isTouch){showTouch();}addEventListener('pointerdown',()=>{if(G.intro>0&&(G.big?G.big.T>.7:G.intro<INTRO-.5))G.intro=.001});addEventListener('touchstart',showTouch,{passive:true,once:true});
 function pause(v){if(!playing||!G.on||!$('tmd').hidden)return;relAll();paused=v&&!NET.on;$('tmP').hidden=NET.on;$('pause').hidden=!v;if(v)$('res').focus();else document.activeElement?.blur()}
-function play(){landscape();Sp.unlock();if(G.big)bigEnd();save();audio();music(false);$('menu').classList.remove('sh');clearShow();$('menu').hidden=true;$('fin').hidden=true;$('hud').hidden=false;playing=true;paused=false;ctl=null;sayT=banT=fbT=0;$('ban').textContent='';start(true);if(!ctl)ctl=G.pl[0];labels();G.intro=0;if(G.mode==='train'){$('hud').classList.remove('i');say(DR[G.dr.k].tx);sayT=5}else if(NET.on){$('hud').classList.remove('i');G.big=null;ban('Тоглолт эхэллээ');vo('go')}else introStart();document.activeElement?.blur()}
-function menu(){relAll();if(NET.on&&!$('fin').hidden===false&&playing){nSend('bye',1);const n=1;setTimeout(()=>{nClose();netDraw()},100)}else if(NET.on)setTimeout(netDraw,0);if(G.big)bigEnd();$('tmd').hidden=true;playing=false;G.intro=0;paused=false;ctl=null;for(const i of['fin','pause','ed','opt','kd','pkd','rsd','vod','abt'])$(i).hidden=true;$('hud').hidden=true;$('menu').hidden=false;goTo(NET.on?'net':G.mode==='train'?'me':cur)}
-$('play').onclick=()=>{cfg.mode='arena';play()};$('again').onclick=()=>NET.h?hGo():NET.g?(($('again').textContent='Найз дахин эхлүүлнэ'),0):play();$('sGo').onclick=()=>{cfg.mode='street';play()};$('home').onclick=$('quit').onclick=menu;$('res').onclick=()=>pause(false);$('pz').onclick=()=>pause(true);
+function play(){landscape();Sp.unlock();if(G.big)bigEnd();save();audio();music(false);$('menu').classList.remove('sh');hlReset();clearShow();$('menu').hidden=true;$('fin').hidden=true;$('hud').hidden=false;playing=true;paused=false;ctl=null;sayT=banT=fbT=0;$('ban').textContent='';start(true);if(!ctl)ctl=G.pl[0];labels();G.intro=0;if(G.mode==='train'){$('hud').classList.remove('i');say(DR[G.dr.k].tx);sayT=5}else if(NET.on){$('hud').classList.remove('i');G.big=null;ban('Тоглолт эхэллээ');vo('go')}else introStart();document.activeElement?.blur()}
+function menu(){hlReset();relAll();if(NET.on&&!$('fin').hidden===false&&playing){nSend('bye',1);const n=1;setTimeout(()=>{nClose();netDraw()},100)}else if(NET.on)setTimeout(netDraw,0);if(G.big)bigEnd();$('tmd').hidden=true;playing=false;G.intro=0;paused=false;ctl=null;for(const i of['fin','pause','ed','opt','kd','pkd','rsd','vod','abt'])$(i).hidden=true;$('hud').hidden=true;$('menu').hidden=false;goTo(NET.on?'net':G.mode==='train'?'me':cur)}
+$('play').onclick=()=>{cfg.mode='arena';play()};$('again').onclick=()=>NET.h?hGo():NET.g?(($('again').textContent='Найз дахин эхлүүлнэ'),0):play();$('sGo').onclick=()=>{cfg.mode='street';play()};$('home').onclick=$('quit').onclick=menu;$('hlB').onclick=()=>hlPlay(()=>{$('hud').hidden=false;$('fin').hidden=false;$('hlB').focus()});$('hlX').onclick=e=>{e.stopPropagation();hlEnd()};$('hl').onclick=()=>HP&&HP.cam&&hlNext();addEventListener('keydown',e=>{if(!HP)return;e.stopImmediatePropagation();if(e.repeat)return;if(e.key==='Escape'){e.preventDefault();hlEnd()}else if(/^(Enter| |ArrowRight)$/.test(e.key)&&e.target.id!=='hlX'){e.preventDefault();hlNext()}},true);$('res').onclick=()=>pause(false);$('pz').onclick=()=>pause(true);
 $('cam2').onclick=()=>{cfg.cam=cfg.cam==='tv'?'back':'tv';$('oCam').value=cfg.cam;save();size();pause(false)};
 const sndL=()=>{$('snd').innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>'+(cfg.snd?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>':'<path d="M17 9.5l5 5M22 9.5l-5 5"/>')+'</svg>';$('snd').setAttribute('aria-label',cfg.snd?'Дуу унтраах':'Дуу асаах')};$('snd').onclick=e=>{cfg.snd=!cfg.snd;sndL();save();e.currentTarget.blur()};
 let slot=0,cur='boot';const SCR={boot:'sBoot',main:'sMain',team:'sTeam',street:'sSt',me:'sMe',net:'sNet'},OPT=[['oTg','tgt'],['oSm','smin'],['oMin','min'],['oDif','dif'],['oCam','cam'],['oClp','clp'],['oQ','q'],['oMus','mus']];
@@ -1638,10 +1723,10 @@ function introCam(){if(G.big)return bigCam();const port=vw<vh,T0=INTRO-G.intro,s
  if(T0<7){const u=t?(T0-3.5)/3.5:T0/3.5,s=st&&t?-1:1,k=port?1.7:1;cam.position.set(mx+lerp(-1.8,1.8,u)*(t?-1:1),lerp(1.05,1.75,u),mz+s*lerp(4.6,5.2,u)*k);look.set(mx,1.12,mz)}
  else{const u=smo(7,9,T0),x=st?8:0;cam.position.set(x-lerp(2,8.5,u),lerp(5.5,3.9,u),lerp(st?6:10,1,u)*(port?1.2:1));look.set(x+lerp(0,3,u),1.4,0)}cam.lookAt(look)}
 let cw=0;
-function frame(dt){if(!playing){if(CN)cineOff();return showFrame(dt)}const rd_=dt;dt*=cineT(dt);
+function frame(dt){if(!playing){if(CN)cineOff();return showFrame(dt)}if(HP){netTick(dt);if(HP&&playing)hlStep(dt);if(crowdG)crowdG.gain.value+=((cfg.snd?.1+G.cheer*.4:0)-crowdG.gain.value)*.08;return}const rd_=dt;dt*=cineT(dt);
  if(paused&&!$('tmd').hidden)faceTick();if(!paused){if(playing)wdir();fence();if(G.intro>0){G.intro-=dt;if(G.intro<=0)introEnd();else introStep(dt)}else if(G.on){if($('hud').classList.contains('i'))$('hud').classList.remove('i');if(NET.g)gStep(dt);else{let n=Math.max(1,Math.ceil(dt/.0125));for(let i=0;i<n&&G.on;i++)step(dt/n);if(NET.h&&G.on)hSend(dt)}}netTick(dt);
   for(const p of G.pl)pose(p,dt);
-  {const o=B.o;if(o&&o.bo&&B.m==='held'){B.x=o.x+o.bo[0];B.y=o.bo[1];B.z=o.z+o.bo[2]}ballO.position.set(B.x,B.y,B.z)}for(const n of nets)netUp(n,dt);if(!paused){const v=hyp(B.vx,B.vz);if(B.m==='shot'&&v>.2){QA.setFromAxisAngle(V1.set(B.vz/v,0,-B.vx/v),-dt*13);ballO.quaternion.premultiply(QA)}else if(B.m==='held'||B.m==='pass'){QA.setFromAxisAngle(V1.set(.83,0,.55),dt*(B.o&&B.o.act?1.2:5));ballO.quaternion.premultiply(QA)}else if(v>.1){QA.setFromAxisAngle(V1.set(B.vz/v,0,-B.vx/v),dt*Math.min(14,v/.12));ballO.quaternion.premultiply(QA)}}
+  {const o=B.o;if(o&&o.bo&&B.m==='held'){B.x=o.x+o.bo[0];B.y=o.bo[1];B.z=o.z+o.bo[2]}ballO.position.set(B.x,B.y,B.z)}if(!paused)hlRec(dt);for(const n of nets)netUp(n,dt);if(!paused){const v=hyp(B.vx,B.vz);if(B.m==='shot'&&v>.2){QA.setFromAxisAngle(V1.set(B.vz/v,0,-B.vx/v),-dt*13);ballO.quaternion.premultiply(QA)}else if(B.m==='held'||B.m==='pass'){QA.setFromAxisAngle(V1.set(.83,0,.55),dt*(B.o&&B.o.act?1.2:5));ballO.quaternion.premultiply(QA)}else if(v>.1){QA.setFromAxisAngle(V1.set(B.vz/v,0,-B.vx/v),dt*Math.min(14,v/.12));ballO.quaternion.premultiply(QA)}}
   G.cheer=Math.max(0,G.cheer-dt*.35);cw+=dt*(4+G.cheer*7);U.uT.value+=dt;U.uC.value+=((G.cheer>.25?1.25:0)-U.uC.value)*Math.min(1,dt*3);paintSC();{const v=playing&&cfg.cam==='back'&&envK!=='street';if(nearG)nearG.visible=v;(crowdM.near||[]).forEach(o=>o.visible=v)}
   if(ribM.map)ribM.map.offset.x+=dt*.025;if(ledM.map)ledM.map.offset.x+=dt*.02;for(const n of nearB)n.visible=cfg.cam==='back'&&playing&&envK!=='street';for(const n of nets)if(n.g.redL)n.g.redL.color.set(G.on&&(G.sh<=0||G.ck<=0||G.st==='q')?'#ff2a22':'#30080a');
   if(playing){hud(dt);if(!paused&&!(G.intro>0)){evTick(dt);dsTick(dt)}};camera(rd_)}
@@ -1663,7 +1748,7 @@ const shLv=()=>{const w=!isTouch&&lvl>=3;if(f2.castShadow!==w){f2.castShadow=w;s
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);music(false)}else if(!playing)music(true)});
 async function boot(d){take(d);await bkGet();pickers();sndL();const pb=$('play0');pb.disabled=true;try{await loadMC();syncMe();fixSt();await Human.load(v=>{pb.textContent='Ачаалж байна '+Math.round(v*100)+'%';$('bar').firstElementChild.style.width=v*100+'%'})}catch(e){console.error(e);$('err').hidden=false;return}ready=true;pb.disabled=false;pb.textContent='Дэлгэц дээр дарж эхэлнэ үү';$('bar').hidden=true;setQ();menu();window.claude?.hot?.snapshot?.(()=>cfg);requestAnimationFrame(loop);
  document.fonts?.load&&Promise.all([document.fonts.load('700 40px Oswald','Өү1'),document.fonts.load('600 40px Oswald','Өү1')]).then(()=>{if(playing||!ready)return;fillSide(0);fillSide(1)}).catch(()=>{})}
-window.__t={get scT(){return scT},qS:qStart,scored,setFCL(v){FCL=v},get CN(){return CN},setFK(v){FK=v},NET,fence,nHost,nJoin,hGo,nData,vo,VO,get c2(){return c2},get edD(){return edD},Sp,dsFire,timeout,seg,TL,PP,C2,get lvl(){return lvl},setLvl(v){lvl=v;hi=v>0;ratio();size()},rd,mirror,rt,floorM,U,samp,pose,pick,feet,ballO,setPoss(v){poss=v},give,ftStart,persFoul,step,cl,inp,K,A,get poss(){return poss},check,Human,cam,look,scene,street,get MC(){return MC},RD,RU,RX,cont,green,ideal,goTo,play,doMove,callScreen,G,B,cfg,frame,draw,get ctl(){return ctl},shoot,release};
+window.__t={get HR(){return HR},get HP(){return HP},hlNext,hlEnd,hlPlay,get scT(){return scT},qS:qStart,scored,setFCL(v){FCL=v},get CN(){return CN},setFK(v){FK=v},NET,fence,nHost,nJoin,hGo,nData,vo,VO,get c2(){return c2},get edD(){return edD},Sp,dsFire,timeout,seg,TL,PP,C2,get lvl(){return lvl},setLvl(v){lvl=v;hi=v>0;ratio();size()},rd,mirror,rt,floorM,U,samp,pose,pick,feet,ballO,setPoss(v){poss=v},give,ftStart,persFoul,step,cl,inp,K,A,get poss(){return poss},check,Human,cam,look,scene,street,get MC(){return MC},RD,RU,RX,cont,green,ideal,goTo,play,doMove,callScreen,G,B,cfg,frame,draw,get ctl(){return ctl},shoot,release};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
 </script>
