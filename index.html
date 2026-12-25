@@ -212,8 +212,8 @@ button{cursor:pointer;border:0}
 <div class="dlg" id="err" hidden><div class="box"><h2>3D ачаалагдсангүй</h2><p>Интернэт холболтоо шалгаад дахин нээнэ үү. Browser WebGL дэмждэг байх шаардлагатай.</p></div></div>
 
 <script src="three.min.js"></script>
-<script src="human.js"></script>
-<script src="league.js"></script>
+<script src="human.js?v=2"></script>
+<script src="league.js?v=2"></script>
 <style>
 .ov{display:inline-grid;place-items:center;min-width:32px;height:26px;padding:0 5px;border-radius:4px;color:#fff;font:600 17px/1 Oswald,sans-serif;font-variant-numeric:tabular-nums}
 .sd ol li{display:flex;align-items:center;gap:6px}.sd ol .ov{height:20px;font-size:14px;min-width:26px}.sd ol{gap:5px 13px}
@@ -380,7 +380,7 @@ if(!window.THREE){$('err').hidden=false;throw new Error('three missing')}
 const T=THREE;let rd;
 try{rd=new T.WebGLRenderer({canvas:$('gl'),antialias:true})}catch(e){$('err').hidden=false;throw e}
 const isTouch=matchMedia('(pointer:coarse)').matches;
-let hi=true,lvl=isTouch?2:3;const ratio=()=>rd.setPixelRatio(Math.min(devicePixelRatio||1,isTouch?[1,1.2,1.35,1.6][lvl]:[1,1,1.1,1.75][lvl]));ratio();T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping(vec3 color){vec3 c=ACESFilmicToneMapping(color);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.14);c=mix(c,c*c*(3.-2.*c),.30);return clamp(c*mix(vec3(.955,.985,1.05),vec3(1.03,1.,.955),smoothstep(.04,.6,l)),0.,1.);}`);rd.toneMapping=T.CustomToneMapping;rd.toneMappingExposure=1.08;
+let hi=true,lvl=isTouch?2:3;let rsc=1;const ratio=()=>rd.setPixelRatio(Math.min(devicePixelRatio||1,isTouch?[1,1.2,1.35,1.6][lvl]:[1,1,1.1,1.75][lvl])*rsc);ratio();T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping(vec3 color){vec3 c=ACESFilmicToneMapping(color);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.14);c=mix(c,c*c*(3.-2.*c),.30);return clamp(c*mix(vec3(.955,.985,1.05),vec3(1.03,1.,.955),smoothstep(.04,.6,l)),0.,1.);}`);rd.toneMapping=T.CustomToneMapping;rd.toneMappingExposure=1.08;
 rd.outputEncoding=T.sRGBEncoding;rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();scene.background=new T.Color('#020305');scene.fog=new T.Fog('#05060c',42,95);
 const cam=new T.PerspectiveCamera(42,1,.1,120);cam.position.set(0,9,19);
@@ -430,8 +430,8 @@ floorM.onBeforeCompile=s=>{for(const k of['tR','tD','uM','uK','uP','tW','tN','uN
    float F=mix(.06,.25,pm)+.80*pow(1.-nv,4.2);vec3 rf=c/8.*at*F*uK;gl_FragColor=uP>.5?vec4(gl_FragColor.rgb*(1.-F)+rf*1.35,1.):LinearTosRGB(vec4(s2l(gl_FragColor.rgb)*(1.-F)+rf,1.));}`:`#include <encodings_fragment>
  if(uK>.0){vec2 q=vR.xy/vR.w;gl_FragColor.rgb+=texture2D(tR,q).rgb*(.05+.5*pow(1.-normalize(cameraPosition-vWp).y,4.))*uK;}`)};
 const mdv=new T.Vector3();
-function mirror(){{const m=isTouch?lvl>=2:hi;U.uK.value=m?1:0;if(!m||envK==='street')return}rcam.fov=cam.fov;rcam.aspect=cam.aspect;rcam.near=.1;rcam.far=70;rcam.updateProjectionMatrix();rcam.position.set(cam.position.x,-cam.position.y,cam.position.z);rcam.up.set(0,-1,0);cam.updateMatrixWorld();{const d=rcam.position.clone();cam.getWorldDirection(mdv);rcam.lookAt(d.x+mdv.x*10,d.y-mdv.y*10,d.z+mdv.z*10)}rcam.updateMatrixWorld();
- U.uM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(rcam.projectionMatrix).multiply(rcam.matrixWorldInverse);const b=scene.background,a=rd.shadowMap.autoUpdate;scene.background=null;rd.shadowMap.autoUpdate=false;rd.setRenderTarget(rt);rd.setClearColor(0,1);rd.clear();rd.render(scene,rcam);rd.setRenderTarget(null);rd.shadowMap.autoUpdate=a;scene.background=b}
+function mirror(){{const m=lvl>=2;U.uK.value=m?1:0;if(!m||envK==='street')return}Human.lodB(2);rcam.fov=cam.fov;rcam.aspect=cam.aspect;rcam.near=.1;rcam.far=70;rcam.updateProjectionMatrix();rcam.position.set(cam.position.x,-cam.position.y,cam.position.z);rcam.up.set(0,-1,0);cam.updateMatrixWorld();{const d=rcam.position.clone();cam.getWorldDirection(mdv);rcam.lookAt(d.x+mdv.x*10,d.y-mdv.y*10,d.z+mdv.z*10)}rcam.updateMatrixWorld();
+ U.uM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(rcam.projectionMatrix).multiply(rcam.matrixWorldInverse);const b=scene.background,a=rd.shadowMap.autoUpdate;scene.background=null;rd.shadowMap.autoUpdate=false;rd.setRenderTarget(rt);rd.setClearColor(0,1);rd.clear();rd.render(scene,rcam);Human.lodB(0);rd.setRenderTarget(null);rd.shadowMap.autoUpdate=a;scene.background=b}
 /* ================= ЭЦСИЙН БОЛОВСРУУЛАЛТ: MSAA + AO + bloom + ACES + өнгө ================= */
 const PP=(()=>{const ok=!isTouch&&GL2&&!!rd.extensions.get('EXT_color_buffer_float');if(!ok)return{ok:false,size(){},run(){}};
  const L=T.LinearFilter,hf=(w,h)=>new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,minFilter:L,magFilter:L,depthBuffer:false}),main=new T.WebGLMultisampleRenderTarget(4,4,{type:T.HalfFloatType,format:T.RGBAFormat,minFilter:L,magFilter:L});main.samples=4;main.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
@@ -455,7 +455,7 @@ const PP=(()=>{const ok=!isTouch&&GL2&&!!rd.extensions.get('EXT_color_buffer_flo
   mBr.uniforms.t.value=main.texture;mBr.uniforms.R.value.set(1/W,1/H);pass(mBr,b[0][0]);for(let i=0;i<3;i++){const[x,y]=b[i];if(i){mG.uniforms.t.value=b[i-1][0].texture;mG.uniforms.D.value.set(1/b[i-1][0].width,0);pass(mG,x)}mG.uniforms.t.value=x.texture;mG.uniforms.D.value.set(1/x.width,0);pass(mG,y);mG.uniforms.t.value=y.texture;mG.uniforms.D.value.set(0,1/x.height);pass(mG,x)}
   mC.uniforms.S.value=st?1:0;mC.uniforms.A.value=st?.75:1;mC.uniforms.E.value=rd.toneMappingExposure;mC.uniforms.T_.value=(mC.uniforms.T_.value+1.7)%97;pass(mC,null);rd.shadowMap.autoUpdate=sh}}})();
 const post=()=>PP.ok&&lvl>=2;
-const draw=()=>{const p=post();rd.toneMapping=p?T.NoToneMapping:T.CustomToneMapping;U.uP.value=p?1:0;const m=!playing;if(!m)mirror();else if(show.fog)show.fog=null;if(p)PP.run(m?show:scene,m?scam:cam,m||envK==='street');else rd.render(m?show:scene,m?scam:cam)};
+const draw=()=>{Human.lodC(lvl);if(!scene.obr){scene.obr=1;scene.onBeforeRender=()=>Human.lodB(1)}const p=post();rd.toneMapping=p?T.NoToneMapping:T.CustomToneMapping;U.uP.value=p?1:0;const m=!playing;if(!m)mirror();else if(show.fog)show.fog=null;if(p)PP.run(m?show:scene,m?scam:cam,m||envK==='street');else rd.render(m?show:scene,m?scam:cam)};
 add(new T.PlaneGeometry(34,21.25),floorM,0,0,0).rotation.x=-PI/2;scene.children[scene.children.length-1].receiveShadow=true;
 function paintFloor(){
  const h=cfg.teams[cfg.t[0]],AP='#0c0f18',KEYC='#9c0c16',MID='#231a80';
@@ -543,7 +543,8 @@ var ribM=new T.MeshBasicMaterial({color:'#fff'});let crowdM=[],nearG;crowdM.S=[]
 const SH=['#2b3440','#6d7681','#c9ced4','#20252c','#7a2230','#1f4a86','#8a6d3b','#36506a','#d8d3c8','#3a3f38','#9b2c2c','#51606e','#0f6b63'],PT=['#1c222b','#2a3546','#3b3a37','#15181d','#54504a'],SKC=['#d6a680','#c8946a','#e0b591','#b07a52'];
 function seatCrowd(){for(const o of crowdM){scene.remove(o);o.parent?.remove(o);o.geometry.dispose();o.material.dispose();for(const c of o.children){c.geometry.dispose();c.material.dispose()}}crowdM.length=0;
  const P=(s,o)=>Object.assign({x:s.x,y:s.y,z:s.z,r:s.r,a:pickOf(SH),b:pickOf(PT),s:pickOf(SKC)},o),A=cfg.teams[cfg.t[0]],B2=cfg.teams[cfg.t[1]],fan=()=>R()<.16?{a:A.c}:{};
- const S=crowdM.S.filter(s=>hi||R()<.5),put=(k,l,rf)=>{if(!l.length)return;if(!hi&&k==='near')k='far';const o=Human.crowd(k,l,U);scene.add(o);if(isTouch);else if(hi&&k==='near'){const m=Human.crowd('far',l,U);m.layers.set(1);o.add(m)}else if(rf||k==='far')refl(o);crowdM.push(o);return o};
+ const S=crowdM.S.filter(s=>hi||R()<.5),one=(k,l,rf)=>{if(!hi&&k==='near')k='far';const o=Human.crowd(k,l,U);scene.add(o);if(isTouch);else if(hi&&k==='near'){const m=Human.crowd('far',l,U);m.layers.set(1);o.add(m)}else if(rf||k==='far')refl(o);crowdM.push(o);return o},
+  put=(k,l,rf)=>{if(!l.length)return;const g=new Map();for(const s of l){const q=Math.abs(s.x)*.62>Math.abs(s.z)?(s.x>0?'e':'w')+(s.z>0?1:0):(s.z>0?'n':'s')+Math.round(s.x/9);g.has(q)?g.get(q).push(s):g.set(q,[s])}const O=[...g.values()].map(q=>one(k,q,rf));return{get visible(){return O[0].visible},set visible(v){O.forEach(o=>o.visible=v)}}};
  put('near',S.filter(s=>s.row<1&&!s.nm).map(s=>P(s,fan())),true);put('far',S.filter(s=>s.row>=1&&!s.nm).map(s=>P(s,fan())));
  crowdM.near=[put('near',S.filter(s=>s.row<1&&s.nm).map(s=>P(s,fan())),true),put('far',S.filter(s=>s.row>=1&&s.nm).map(s=>P(s,fan())))].filter(Boolean);
  {const Q=crowdM.B;put('far',Q.filter(s=>!s.st&&!s.nm).map(s=>P(s)));put('stand',Q.filter((s,i)=>s.st&&!s.nm&&(hi||i%3==0)).map(s=>P(s)));crowdM.near.push(...[put('far',Q.filter(s=>!s.st&&s.nm).map(s=>P(s)))].filter(Boolean))}
@@ -852,6 +853,10 @@ function accel(p,tx,tz,st,dt){const hb=B.o===p,V=hyp(p.vx,p.vz),q=(p.d.spd-70)*.
 /* хоёр биеийн мөргөлдөөн: жин, хурдаар нь түлхэнэ */
 function bump(a,b,nx,nz,fa,fb){const rv=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;if(rv>=0)return;const ia=fa?0:1/mass(a),ib=fb?0:1/mass(b);if(!(ia+ib))return;const j=-1.06*rv/(ia+ib);a.vx-=nx*j*ia;a.vz-=nz*j*ia;b.vx+=nx*j*ib;b.vz+=nz*j*ib;const im=-rv;if(im>1.1){const k=Math.min(im,5)*.055;for(const[p,s,f]of[[a,-1,fa],[b,1,fb]])if(!f){p.ix=(p.ix||0)+nx*s*k;p.iz=(p.iz||0)+nz*s*k}
   const h=B.o===a?a:B.o===b?b:null;if(h&&a.t!==b.t){h.hit=.22;if(im>3.4&&h.cd<.12){h.cd=.12}if(im>2.4&&G.time-(G.tb||0)>.35){G.tb=G.time;S.bump&&S.bump()}}}}
+/* бие биедээ тулсан хүн хүссэн зүгийнхээ хажуугаар гулсаж өнгөрнө */
+function slip(p,nx,nz){const me=HU(p);if(!me||p.act||p.mv||p.post||p.stun>0||p.shk||G.st!=='live')return;const I=p.t===1?in2:inp,m=hyp(I.x,I.z);if(m<.3)return;const ix=I.x/m,iz=I.z/m,k=ix*nx+iz*nz;if(k<.35)return;let tx=ix-nx*k,tz=iz-nz*k,l=hyp(tx,tz);
+ if(l>.22)p.sl=Math.sign(-nz*tx+nx*tz)||1;else if(!p.sl){const X=p.x-nz,Z=p.z+nx;p.sl=Math.abs(X)>CL-.5||Math.abs(Z)>CW-.5||G.half&&X<3?-1:(-nz*p.vx+nx*p.vz)<0?-1:1}p.slT=.5;tx=-nz*p.sl;tz=nx*p.sl;
+ const v=p.vx*tx+p.vz*tz,w=(1.9+(p.d.drb-70)*.012)*Math.min(1,m);if(v<w){p.vx+=tx*(w-v)*.35;p.vz+=tz*(w-v)*.35}const h=p.vx*nx+p.vz*nz;if(h>.6){p.vx-=nx*(h-.6)*.5;p.vz-=nz*(h-.6)*.5}}
 /* цагираг, самбарын бодит ойлт */
 let rimT=0;function rimHit(){const sg=Math.sign(B.x)||1,h=sg*HX,ax=Math.abs(B.x);if(ax<HX-1||B.y<RY-.6||B.y>RY+1.6)return;
  if(Math.abs(B.z)<1.0&&B.y>RY-.16&&B.y<RY+1.05&&B.vx*sg>0&&ax>HX+.395-.122&&ax<HX+.62){B.x=sg*(HX+.395-.123);B.vx*=-.62;B.vz*=.9;if(G.time-rimT>.1){rimT=G.time;S.rim()}}
@@ -919,6 +924,7 @@ function step(dt){
   else{const off=G.st==='in'?G.inTeam===p.t:poss===p.t;if(B.m==='pass'&&B.to===p)move(p,0,0,false,dt);else if((B.m==='shot'||B.m==='loose'&&B.miss)&&G.st==='live'&&boxOut(p,dt)){}else off?aiOff(p,dt):aiDef(p,dt)}
   if(!me)p.sta=cl(p.sta+.1*dt,0,1);
   // үйлдэл
+  if(p.act&&!p.act.done&&B.o!==p&&(p.act.k==='shoot'&&G.st!=='ft'||p.act.k==='fin'&&p.act.t>.05)){if(p.act.k==='fin'){p.act.done=true;p.act.td=0;p.act.hg=0;p.act.dunk=p.act.dunk||false}else{p.act=p.y>0?{k:'jump',t:.2}:null;if(p.y>0)p.vy=-1}}
   const a=p.act;if(a){a.t+=dt;
    if(a.k==='shoot'){const q=(a.t-a.id*.60)/(a.id*.92);if(q>0&&!a.land){p.y=Math.max(0,4*q*(1-q))*(a.ty==='ft'?.06:a.ty==='hk'?.34:a.ty==='fl'?.46:a.mvd?.5:.42)*(p.b.big);if(q>=1){p.y=0;a.land=1}}if(!a.done){if(a.ai?a.t>=a.rel:a.t>=a.id*1.42)release(p,9)}else{a.t2+=dt;if(a.land&&a.t2>(B.m==='shot'&&!(HU(p)&&hyp((p===ctl?inp:in2).x,(p===ctl?inp:in2).z)>.35)?(a.ty==='fl'||a.ty==='hk'?.66:a.ai?.86:1.15):a.ty==='ft'?.8:.62))p.act=null}}
    else if(a.k==='fin'){const T1=a.T,u=cl(a.t/T1,0,1),h=hx(p.t),s=dirOf(p.t),dd=hyp(h-a.x,a.z)||1,rv=a.rv?1:0,ex=rv?h-s*.22:h-(h-a.x)/dd*.48,ez=rv?-Math.sign(a.z)*.62:a.z/dd*.48,LC=a.dunk||!MC?null:MC[a.cl||(a.eu?'eur':'lay')],pr=LC?finP(LC,a.t0||0,u,1):u,eo=LC&&a.eu?a.eu*(finP(LC,0,u,0)-finP(LC,0,1,0)*pr)*p.b.g.scale.x:0;if(!a.done){p.vx=p.vz=0;p.x=lerp(a.x,ex,pr)-eo*(a.z/dd);p.z=lerp(a.z,ez,pr)-eo*((h-a.x)/dd);p.y=Math.sin(u*PI*.62)*(a.dunk?.98:.62);p.f=rv?Math.atan2(ex-a.x,ez-a.z)*1:Math.atan2(h-p.x,-p.z);
@@ -927,14 +933,15 @@ function step(dt){
      else{a.td=(a.td||0)+dt;if(a.hg>0){a.hg-=dt;p.y=.75}else p.y=Math.max(0,p.y-dt*2.6);if(p.y<=0&&a.td>(a.dunk?.6:.5))p.act=null}}
    else if(a.t>(a.k==='jump'?.7:a.k==='fake'?.62:a.k==='reb'?.56:a.k==='pass'?.36:.3)){if(a.k==='fake'){p.boost=.8;p.fk=.5}p.act=null}}
   if(!p.act||(p.act.k!=='shoot'&&p.act.k!=='fin')){if(p.y>0||p.vy>0){p.vy-=12*dt;p.y+=p.vy*dt;if(p.y<=0){p.y=0;p.vy=0}}}else p.vy=0;
-  p.x+=p.vx*dt;p.z+=p.vz*dt;if(p.oob&&p!==run2&&Math.abs(p.x)<CL-.25&&Math.abs(p.z)<CW-.25)p.oob=0;const out=p===run2||p.oob?1.2:0;p.x=cl(p.x,G.half?2.7:-CL-out+.2,CL+out-.2);p.z=cl(p.z,-CW-out+.2,CW+out-.2);
+  p.x+=p.vx*dt;p.z+=p.vz*dt;if(p.oob&&p!==run2&&Math.abs(p.x)<CL-.25&&Math.abs(p.z)<CW-.25)p.oob=0;const out=p===run2||p.oob?1.2:0;{const x0=G.half?2.7:-CL-out+.2,x1=CL+out-.2,z1=CW+out-.2;if(p.x<x0){p.x=x0;if(p.vx<0)p.vx=0}else if(p.x>x1){p.x=x1;if(p.vx>0)p.vx=0}if(p.z<-z1){p.z=-z1;if(p.vz<0)p.vz=0}else if(p.z>z1){p.z=z1;if(p.vz>0)p.vz=0}}
   // харах чиг
-  const sp=hyp(p.vx,p.vz);let tf=p.f;const h=hx(p.t);
-  if(G.st==='in'&&G.ibh&&p===G.ibp&&G.ibr)tf=Math.atan2(G.ibr.x-p.x,G.ibr.z-p.z);else if(p.act&&p.act.k==='pass'&&B.to)tf=Math.atan2(B.to.x-p.x,B.to.z-p.z);else if(p.mv)tf=rmOn(p.mv)&&(p.mv.ux||p.mv.uz)?Math.atan2(p.mv.ux,p.mv.uz):Math.atan2(h-p.x,-p.z);else if(p.shk&&p.shk.big===2&&p.shk.t<.62&&p.shk.fx!==undefined)tf=Math.atan2(p.shk.fx,p.shk.fz);else if(G.scr&&G.scr.p===p&&G.scr.st==='set')tf=p.f;else if(p.act&&p.act.k==='shoot'){const a=p.act;tf=Math.atan2(h-p.x,-p.z)-(a.ty==='hk'?1.28*(1-smo(1,1.5,a.t/a.id)):a.st==='flt'?0:.10)}else if(G.st==='tip')tf=p.f;else if(G.st==='ft')tf=p===G.ft.p?Math.atan2(h-p.x,-p.z):sp>.8?Math.atan2(p.vx,p.vz):Math.atan2(G.ft.p.x+2*dirOf(G.ft.p.t)-p.x,-p.z);else if(p.post&&B.o===p)tf=Math.atan2(p.x-h,p.z);else if(poss!==p.t&&G.st==='live'&&hyp(B.x-p.x,B.z-p.z)<5)tf=Math.atan2(B.x-p.x,B.z-p.z);else if(sp>.6)tf=Math.atan2(p.vx,p.vz);else tf=B.o===p?Math.atan2(h-p.x,-p.z):Math.atan2(B.x-p.x,B.z-p.z);
-  let df=(tf-p.f)%(2*PI);if(df>PI)df-=2*PI;if(df<-PI)df+=2*PI;p.f+=df*(1-Math.exp(-dt*11));p.ph+=sp*dt*2.5;
+  const sp=hyp(p.vx,p.vz);let tf=p.f;const h=hx(p.t);if(sp>1.0)p.fm=1;else if(sp<.45)p.fm=0;{const d=hyp(B.x-p.x,B.z-p.z);if(d<4.6)p.fb_=1;else if(d>5.8)p.fb_=0}
+  if(G.st==='in'&&G.ibh&&p===G.ibp&&G.ibr)tf=Math.atan2(G.ibr.x-p.x,G.ibr.z-p.z);else if(p.act&&p.act.k==='pass'&&B.to)tf=Math.atan2(B.to.x-p.x,B.to.z-p.z);else if(p.mv)tf=rmOn(p.mv)&&(p.mv.ux||p.mv.uz)?Math.atan2(p.mv.ux,p.mv.uz):Math.atan2(h-p.x,-p.z);else if(p.shk&&p.shk.big===2&&p.shk.t<.62&&p.shk.fx!==undefined)tf=Math.atan2(p.shk.fx,p.shk.fz);else if(G.scr&&G.scr.p===p&&G.scr.st==='set')tf=p.f;else if(p.act&&p.act.k==='shoot'){const a=p.act;tf=Math.atan2(h-p.x,-p.z)-(a.ty==='hk'?1.28*(1-smo(1,1.5,a.t/a.id)):a.st==='flt'?0:.10)}else if(G.st==='tip')tf=p.f;else if(G.st==='ft')tf=p===G.ft.p?Math.atan2(h-p.x,-p.z):sp>.8?Math.atan2(p.vx,p.vz):Math.atan2(G.ft.p.x+2*dirOf(G.ft.p.t)-p.x,-p.z);else if(p.post&&B.o===p)tf=Math.atan2(p.x-h,p.z);else if(poss!==p.t&&G.st==='live'&&p.fb_)tf=hyp(B.x-p.x,B.z-p.z)>.35?Math.atan2(B.x-p.x,B.z-p.z):p.f;else if(p.fm)tf=sp>.2?Math.atan2(p.vx,p.vz):p.f;else tf=B.o===p?Math.atan2(h-p.x,-p.z):Math.atan2(B.x-p.x,B.z-p.z);
+  let df=(tf-p.f)%(2*PI);if(df>PI)df-=2*PI;if(df<-PI)df+=2*PI;p.f+=cl(df*(1-Math.exp(-dt*11)),-13*dt,13*dt);p.ph+=sp*dt*2.5;
  }
  // мөргөлдөөн
- for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];let dx=b.x-a.x,dz=b.z-a.z,d=hyp(dx,dz);const sq=G.scr&&G.scr.st==='set'&&(a===G.scr.p||b===G.scr.p)?G.scr.p:null,mn=sq?.86:a.pd>0&&a.pdo===b||b.pd>0&&b.pdo===a?.50:.72;if(d<mn){if(d<.01){dx=.1;d=.1}const o=mn-d;let w=B.o===a?.65:B.o===b?.35:.5;{const P=a.post&&B.o===a?a:b.post&&B.o===b?b:null;if(P){const q=P===a?b:a,k=cl(.30-(P.d.ins-q.d.def)*.008-(P.d.ht-q.d.ht)*.008+(q.prot?.2:0),.08,.7);w=P===a?k:1-k}}if(a.act?.k==='fin')w=0;else if(b.act?.k==='fin')w=1;if(sq){if(a===sq){w=0;if(b.t!==a.t&&hyp(b.vx,b.vz)>1.2&&b.stun<.1)b.stun=.7}else{w=1;if(a.t!==b.t&&hyp(a.vx,a.vz)>1.2&&a.stun<.1)a.stun=.7}}bump(a,b,dx/d,dz/d,a.act?.k==='fin'||a===sq,b.act?.k==='fin'||b===sq);a.x-=dx/d*o*w;a.z-=dz/d*o*w;b.x+=dx/d*o*(1-w);b.z+=dz/d*o*(1-w)}}
+ for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];let dx=b.x-a.x,dz=b.z-a.z,d=hyp(dx,dz);const sq=G.scr&&G.scr.st==='set'&&(a===G.scr.p||b===G.scr.p)?G.scr.p:null,mn=sq?.86:a.pd>0&&a.pdo===b||b.pd>0&&b.pdo===a?.50:.72;if(d<mn){if(d<.01){dx=.1;d=.1}const o=mn-d;let w=B.o===a?.65:B.o===b?.35:.5;{const P=a.post&&B.o===a?a:b.post&&B.o===b?b:null;if(P){const q=P===a?b:a,k=cl(.30-(P.d.ins-q.d.def)*.008-(P.d.ht-q.d.ht)*.008+(q.prot?.2:0),.08,.7);w=P===a?k:1-k}}if(a.act?.k==='fin')w=0;else if(b.act?.k==='fin')w=1;if(sq){if(a===sq){w=0;if(b.t!==a.t&&hyp(b.vx,b.vz)>1.2&&b.stun<.1)b.stun=.7}else{w=1;if(a.t!==b.t&&hyp(a.vx,a.vz)>1.2&&a.stun<.1)a.stun=.7}}bump(a,b,dx/d,dz/d,a.act?.k==='fin'||a===sq,b.act?.k==='fin'||b===sq);a.x-=dx/d*o*w;a.z-=dz/d*o*w;b.x+=dx/d*o*(1-w);b.z+=dz/d*o*(1-w);slip(a,dx/d,dz/d);slip(b,-dx/d,-dz/d)}}
+ for(const p of L)if((p.slT=(p.slT||0)-dt)<=0)p.sl=0;
  ballStep(dt)}
 function hand(p){const c=Math.cos(p.f),s=Math.sin(p.f);return(f,r)=>[p.x+s*f-c*r,p.z+c*f+s*r]}
 function ballStep(dt){B.t+=dt;const p=B.o;
@@ -1632,13 +1639,19 @@ function frame(dt){if(!playing){if(CN)cineOff();return showFrame(dt)}const rd_=d
   if(ribM.map)ribM.map.offset.x+=dt*.025;if(ledM.map)ledM.map.offset.x+=dt*.02;for(const n of nearB)n.visible=cfg.cam==='back'&&playing&&envK!=='street';for(const n of nets)if(n.g.redL)n.g.redL.color.set(G.on&&(G.sh<=0||G.ck<=0||G.st==='q')?'#ff2a22':'#30080a');
   if(playing){hud(dt);if(!paused&&!(G.intro>0)){evTick(dt);dsTick(dt)}};camera(rd_)}
  if(crowdG)crowdG.gain.value+=((cfg.snd&&playing&&!paused?.1+G.cheer*.4:0)-crowdG.gain.value)*.08}
-let lt=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-lt)/1000||.016);lt=t;if(document.hidden||window.__hold)return;frame(dt);draw();perf(dt)}
+let lt=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-lt)/1000||.016);lt=t;if(document.hidden||window.__hold)return;frame(dt);draw();perf(dt)}
 /* чанарыг өөрөө тохируулна: 60 FPS барихын тулд үе шаттай буулгана */
-let sumT=0,cnt=0,qA=0,qS=0,qW=0;const QK='mgl-sags-q',qG=()=>{try{const v=localStorage.getItem(QK);return v===null?null:+v}catch(_){return null}};
-function perf(dt){if(cfg.q!=='auto'||qS||!playing||paused||G.intro>0||document.hidden)return;if(qW>0){qW--;return}cnt++;sumT+=dt;if(cnt<45)return;const a=sumT/cnt;cnt=sumT=0;const set=v=>{lvl=v;hi=lvl>0;ratio();size();shLv();qW=12;try{localStorage.setItem(QK,v)}catch(_){}};
- if(qA&&a>qA*.93&&Math.abs(a-1/30)<.003){qS=1;set(Math.min(3,lvl+1));return}/* дэлгэц өөрөө 30 кадрт түгжигдсэн (батарей хэмнэх горим) */
- if(a>.0195&&lvl>0){qA=a;set(lvl-1)}else qA=0}
-function setQ(){qS=qA=cnt=sumT=0;const v=qG();lvl=cfg.q==='lo'?0:cfg.q==='hi'?3:isTouch?(v>=0&&v<=3&&v!==null?v:2):3;hi=lvl>0;ratio();size();shLv()}
+let sumT=0,cnt=0,qA=0,qS=0,qW=0,qOK=0,qUp=0;const QK='mgl-sags-q2',qG=()=>{try{const v=localStorage.getItem(QK);return v===null?null:+v}catch(_){return null}};
+/* видео картын нэрээр эхний чанарыг сонгоно */
+const gpu0=(()=>{try{const g=rd.getContext(),x=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER));if(/swiftshader|llvmpipe|basic render|software/i.test(n))return 0;if(/arc|rtx|gtx|radeon (rx|pro)|apple m\d|quadro/i.test(n))return 3;if(/intel|uhd|iris|hd graphics|vega|radeon\(tm\) graphics|radeon graphics|mali|powervr/i.test(n))return 1;return 2}catch(_){return 1}})();
+const qSet=(v,k)=>{lvl=cl(v,0,3);rsc=k;hi=lvl>0;ratio();size();qW=8;try{localStorage.setItem(QK,lvl+(k<1?k-1:0))}catch(_){}};
+/* удааширвал шууд бууруулна: их удаан бол хоёр шат, доод шатанд нягтралыг багасгана */
+function perf(dt){if(cfg.q!=='auto'||qS||!playing||paused||G.intro>0||document.hidden)return;if(qW>0){qW--;return}if(dt>.25)return;cnt++;sumT+=dt;if(cnt<(sumT>.8?10:36))return;const a=sumT/cnt;cnt=sumT=0;
+ if(qA&&a>qA*.93&&Math.abs(a-1/30)<.003){qS=1;qSet(isTouch?Math.min(2,lvl+1):Math.min(3,lvl+1),1);return}/* дэлгэц өөрөө 30 кадрт түгжигдсэн (батарей хэмнэх горим) */
+ if(a>.0205){qOK=0;if(qUp===1)qUp=2;if(lvl>0){qA=a;qSet(lvl-(a>.045?2:1),1)}else if(rsc>.56){qA=0;qSet(0,rsc>.9?.8:rsc>.7?.65:.55)}return}
+ qA=0;if(a<.0175&&!qUp&&++qOK>24){qOK=0;qUp=1;if(rsc<1)qSet(0,1);else if(lvl<2)qSet(lvl+1,1)}}
+function setQ(){qS=qA=cnt=sumT=qOK=qUp=0;const v=qG(),a=v===null||!(v>-1&&v<=3)?(isTouch?Math.min(2,gpu0+1):gpu0):v;rsc=1;if(cfg.q==='lo')lvl=0;else if(cfg.q==='hi')lvl=3;else if(a<0){lvl=0;rsc=1+a}else{lvl=Math.floor(a+.001)}hi=lvl>0;ratio();size();shLv()}
+/* хоёр дахь сүүдрийг зөвхөн эхлэхэд шийднэ: тоглолтын дунд shader дахин хөрвүүлж гацаахгүй */
 const shLv=()=>{const w=!isTouch&&lvl>=3;if(f2.castShadow!==w){f2.castShadow=w;scene.traverse(o=>{for(const m of[].concat(o.material||[]))m.needsUpdate=true})}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);music(false)}else if(!playing)music(true)});
 async function boot(d){take(d);await bkGet();pickers();sndL();const pb=$('play0');pb.disabled=true;try{await loadMC();syncMe();fixSt();await Human.load(v=>{pb.textContent='Ачаалж байна '+Math.round(v*100)+'%';$('bar').firstElementChild.style.width=v*100+'%'})}catch(e){console.error(e);$('err').hidden=false;return}ready=true;pb.disabled=false;pb.textContent='Дэлгэц дээр дарж эхэлнэ үү';$('bar').hidden=true;setQ();menu();window.claude?.hot?.snapshot?.(()=>cfg);requestAnimationFrame(loop);

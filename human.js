@@ -98,7 +98,7 @@ function make(t,p,i){
  const jm=kit(t,p),pm=pants(t),D=T.DoubleSide,ns=new T.Vector2(.95,.95),sh=i%2?'#f1f2f4':t.k;
  const mats=[skinM(std('#'+new T.Color(SKIN[p.sk]).offsetHSL((rn()-.5)*.012,(rn()-.5)*.07,(rn()-.62)*.085).getHexString(),{map:tex.skin,roughness:.45,envMapIntensity:.72}),p.bd),std('#fff',{map:jm,normalMap:tex.cloth,normalScale:ns,side:D,envMapIntensity:.95,roughness:.62}),std(t.k,{side:D}),std('#fff',{map:pm,normalMap:tex.cloth,normalScale:ns,side:D,envMapIntensity:.95,roughness:.58}),std(t.k,{side:D}),sockM(std('#f1f2f4',{roughness:.95,envMapIntensity:.7})),std('#fff',{roughness:.5,map:shoeT(sh,t),bumpMap:shoeT(sh,t).bump,bumpScale:.0016,side:D}),std(i%2?t.k:'#f4f4f4',{roughness:.6}),std(sh==='#f1f2f4'?'#e8e9ec':'#f4f4f6',{roughness:.9,side:D})];
  const bones=M.bones.map(()=>new T.Bone()),g=new T.Group(),B={};M.bones.forEach((n,k)=>{B[n]=bones[k];const q=M.par[k];bones[k].position.copy(S.J[k]);if(q>=0){bones[k].position.sub(S.J[q]);bones[q].add(bones[k])}});
- const mesh=new T.SkinnedMesh(SG,mats);mesh.add(bones[0]);mesh.bind(new T.Skeleton(bones,S.J.map(j=>new T.Matrix4().makeTranslation(-j.x,-j.y,-j.z))),new T.Matrix4());mesh.castShadow=true;mesh.frustumCulled=false;g.add(mesh);
+ const mesh=new T.SkinnedMesh(SG,mats);mesh.add(bones[0]);mesh.bind(new T.Skeleton(bones,S.J.map(j=>new T.Matrix4().makeTranslation(-j.x,-j.y,-j.z))),new T.Matrix4());mesh.castShadow=true;mesh.onBeforeRender=addBD(SG,S);mesh.frustumCulled=false;g.add(mesh);
  const hm=furMat(HAIR[i%3],p.hr===2?430:p.hr===4?460:560);own.push(hm);const HF=S.hair(W)[p.hr];if(HF){const hg=HF();own.push(hg);const h=new T.Mesh(hg,hm);h.userData.fur=1;B.head.add(h)}
  if(p.bd&&!LT){const bm=furMat(HAIR[i%3],700);own.push(bm);const bg=S.beard(W);own.push(bg);const q=new T.Mesh(bg,bm);q.userData.fur=1;B.head.add(q)}
  const o_eyes=[],em=new T.MeshStandardMaterial({map:tex.eye,roughness:.2,envMapIntensity:.45});own.push(em);for(const[ei,e]of S.eyes.entries()){const m=new T.Mesh(eyeG,em),d=[0,0,0];for(let k=0;k<M.morph.k;k++)for(let a=0;a<3;a++)d[a]+=M.morph.eye[k][ei][a]*W[k];o_eyes.push(m);m.position.set(e[0]-S.HJ.x+d[0],e[1]-S.HJ.y+d[1],e[2]-S.HJ.z+d[2]-.0012);m.rotation.y=-Math.PI/2+Math.PI/2*0;m.rotation.y=0;B.head.add(m)}
@@ -128,12 +128,21 @@ function make(t,p,i){
   U.getWorldQuaternion(q3);E(fd,q1).multiply(S.fix[bi('fa'+s)]);q2.copy(q3).invert().multiply(q1);Fa.quaternion.slerp(q2,w);
   Hd.quaternion.slerp(pf[bi('hd'+s)].clone().multiply(q1.setFromEuler(e.set(-1.0,0,0))).multiply(S.fix[bi('hd'+s)]),w)};
  o.dispose=()=>{own.forEach(m=>m.dispose());jm.dispose();pm.dispose()};return o}
+/* тоглогчийн бие: 1=сүүдэр зурах үед хөнгөн, дараа нь бүтэн; 2=шалны тусгалд хөнгөн; 0=бүтэн */
+const BD=new Set();let bM=0;
+function mkBL(S){const G=S.g,P=G.attributes.position,X=G.index.array,k=.03,m=new Map(),v=new Uint32Array(P.count);for(let i=0;i<P.count;i++){const s=Math.round(P.getX(i)/k)+'_'+Math.round(P.getY(i)/k)+'_'+Math.round(P.getZ(i)/k);if(!m.has(s))m.set(s,i);v[i]=m.get(s)}const o=[],gl=[];for(const g of G.groups){const s0=o.length;for(let i=g.start;i<g.start+g.count;i+=3){const a=v[X[i]],b=v[X[i+1]],c=v[X[i+2]];if(a!==b&&b!==c&&a!==c)o.push(a,b,c)}gl.push([s0,o.length-s0])}return S.BL={l:new T.BufferAttribute(P.count>65535?new Uint32Array(o):new Uint16Array(o),1),gl}}
+function addBD(g,S){const L=S.BL||mkBL(S),q={g,f:g.index,l:L.l,gf:g.groups.map(x=>[x.start,x.count]),gl:L.gl,on:0,n:0};BD.add(q);g.addEventListener('dispose',()=>BD.delete(q));return()=>{q.n++;if(bM!==2)swB(q,0)}}
+const swB=(q,w)=>{if(q.on===w)return;q.on=w;q.g.index=w?q.l:q.f;const G=w?q.gl:q.gf;q.g.groups.forEach((g,i)=>{g.start=G[i][0];g.count=G[i][1]})};
+/* бүтэн индекс нь нэг удаа зурагдаж карт руу очсоны дараа л хөнгөн хувилбарыг ээлжилнэ */
+function lodB(m){if(m===1&&bM===2)return;bM=m;for(const q of BD)if(q.n>2)swB(q,m?1:0)}
 /* Үзэгчид: нэг загвар, олон хувилбар */
 /* утсанд: ойролцоо оройнуудыг нийлүүлж гурвалжны тоог цөөлнө */
-const LOD=new Map();function lod(d,c){if(LOD.has(d))return LOD.get(d);const P=arr(Int16Array,d.p0),r=arr(Uint8Array,d.r),f=arr(Uint16Array,d.f),k=c*8000,m=new Map(),v=new Uint16Array(r.length),o=[];for(let i=0;i<r.length;i++){const y=P[i*3+1]/8000,q=r[i]===0||r[i]===4?k*.5:k,s=Math.round(P[i*3]/q)+'_'+Math.round(P[i*3+1]/q)+'_'+Math.round(P[i*3+2]/q)+'_'+r[i];if(!m.has(s))m.set(s,i);v[i]=m.get(s)}for(let i=0;i<f.length;i+=3){const a=v[f[i]],b=v[f[i+1]],e=v[f[i+2]];if(a!==b&&b!==e&&a!==e)o.push(a,b,e)}const u=new Uint16Array(o);LOD.set(d,u);return u}
+const LOD=new Map(),CG=new Set();function lod(d,c){const K_=c+'_'+(d.id_=d.id_||Math.random());if(LOD.has(K_))return LOD.get(K_);const P=arr(Int16Array,d.p0),r=arr(Uint8Array,d.r),f=arr(Uint16Array,d.f),k=c*8000,m=new Map(),v=new Uint16Array(r.length),o=[];for(let i=0;i<r.length;i++){const y=P[i*3+1]/8000,q=r[i]===0||r[i]===4?k*.5:k,s=Math.round(P[i*3]/q)+'_'+Math.round(P[i*3+1]/q)+'_'+Math.round(P[i*3+2]/q)+'_'+r[i];if(!m.has(s))m.set(s,i);v[i]=m.get(s)}for(let i=0;i<f.length;i+=3){const a=v[f[i]],b=v[f[i+1]],e=v[f[i+2]];if(a!==b&&b!==e&&a!==e)o.push(a,b,e)}const u=new Uint16Array(o);LOD.set(K_,u);return u}
+/* чанарын шат бүрт: [near/stand, far] нүдний хэмжээ */
+const CK=LT?[[.12,.14],[.10,.12],[.062,.09],[.062,.075]]:[[.11,.13],[.08,.10],[.055,.075],[.036,.055]];let cL=-1;function lodC(l){if(l===cL)return;cL=l;for(const g of CG)g.setIndex(g.ix(l))}
 function crowd(kind,list,U){const d=M.crowd[kind],g=new T.InstancedBufferGeometry(),P=k=>new T.BufferAttribute(sc(arr(Int16Array,d['p'+k]),1/8000),3),N=k=>new T.BufferAttribute(sc(arr(Int8Array,d['n'+k]),1/127),3),mo=!!d.p1;
  g.setAttribute('position',P(0));g.setAttribute('normal',N(0));if(mo){g.setAttribute('p1',P(1));g.setAttribute('n1',N(1));g.setAttribute('p2',P(2))}
- g.setAttribute('reg',new T.BufferAttribute(sc(arr(Uint8Array,d.r),1),1));g.setIndex(new T.BufferAttribute(LT&&kind!=='far'?lod(d,.062):arr(Uint16Array,d.f),1));
+ g.setAttribute('reg',new T.BufferAttribute(sc(arr(Uint8Array,d.r),1),1));g.ix=l=>{const u=lod(d,CK[l][kind==='far'?1:0]);return u.ba||(u.ba=new T.BufferAttribute(u,1))};g.setIndex(g.ix(cL<0?LT?2:3:cL));CG.add(g);g.addEventListener('dispose',()=>CG.delete(g));
  const n=list.length,A=(k,f)=>{const a=new Float32Array(n*k);list.forEach((l,i)=>a.set(f(l),i*k));return new T.InstancedBufferAttribute(a,k)};
  g.setAttribute('iP',A(4,l=>[l.x,l.y,l.z,l.r]));g.setAttribute('iA',A(3,l=>lin(l.a).toArray()));g.setAttribute('iB',A(3,l=>lin(l.b).toArray()));g.setAttribute('iS',A(3,l=>lin(l.s).toArray()));g.setAttribute('iV',A(3,l=>[l.v??Math.random(),l.sc??(.86+Math.random()*.12),l.l??Math.random()]));g.instanceCount=n;
  const m=new T.MeshLambertMaterial({color:'#fff'});m.onBeforeCompile=s=>{s.uniforms.uT=U.uT;s.uniforms.uC=U.uC;s.uniforms.uH=U.uH;
@@ -144,5 +153,5 @@ function crowd(kind,list,U){const d=M.crowd[kind],g=new T.InstancedBufferGeometr
    else if(r<1.5&&r>.5){float f=nz(vec3(x*13.,y*7.+x*9.,z*11.)+vI.x*30.);k*=.62+.62*f;if(id<.30)k=mix(k,k*.22+.02,step(.34,fract(y*9.))*.55);else if(id<.52){float w=smoothstep(.055,.045,abs(x-.0));k=mix(k,vec3(.75,.74,.72)*(.7+.4*f),w*step(1.18,y)*step(0.,z));}else if(id<.62)k=mix(k,vec3(.8),smoothstep(.012,.006,abs(abs(y-1.45)-.03)));}
    else if(r<2.5&&r>1.5)k*=.65+.55*nz(vec3(x*11.,y*9.,z*8.)+vI.x*9.);
    else if(r>3.5)k=mix(k,vec3(.16,.085,.04),step(.82,id))*(.7+.8*nz(vec3(x*60.,y*18.,z*60.)));diffuseColor.rgb*=k*vI.y;}`.replace('HDY',kind==='far'?'1.80':kind==='near'?'1.845':'1.62'))};m.customProgramCacheKey=()=>'crowd'+mo+kind;
- const o=new T.Mesh(g,m);o.frustumCulled=false;return o}
-return{load,make,weights,crowd,SKIN,info:()=>M.crowd,faces:()=>sets.length}})();
+ const o=new T.Mesh(g,m);{const bx=new T.Box3();for(const l of list){bx.expandByPoint(new T.Vector3(l.x-1,l.y-.3,l.z-1));bx.expandByPoint(new T.Vector3(l.x+1,l.y+2.4,l.z+1))}g.boundingSphere=bx.getBoundingSphere(new T.Sphere())}o.frustumCulled=true;return o}
+return{lodC,lodB,load,make,weights,crowd,SKIN,info:()=>M.crowd,faces:()=>sets.length}})();
