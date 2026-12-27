@@ -920,7 +920,7 @@ function aiBall(p,dt){const h=hx(p.t),s=dirOf(p.t),d=hyp(h-p.x,p.z);p.held+=dt;p
   p.plan=R()<(p.d.ht>194?.5:.68)?'drive':p.d.ht>194&&d<6.5?'post':'side';p.sd=R()<.5?-1:1}
  if(p.plan==='post'){const od=near(p.x,p.z,opps(p.t))[1];p.prot=true;p.post=od<1.5;if(p.post&&!p.act&&p.cd<=0&&d<5.4&&R()<dt*(d<4.2?1.5:.7)){doMove(p,0,1);if(p.mv)return}if(p.post&&!p.act&&postStep(p,dt,(h-p.x)/d,-p.z/d))return;return go(p,h-s*1.6,0,false,dt)}if(p.plan==='drive'){const[o,od]=near(p.x,p.z,opps(p.t));let tx=h,tz=0;if(od<1.7){const a=(h-p.x)/d,b=-p.z/d;if((o.x-p.x)*a+(o.z-p.z)*b>0){tx=p.x+a*1.5-b*2*p.sd;tz=p.z+b*1.5+a*2*p.sd}}go(p,tx,tz,true,dt)}
  else go(p,p.x+(h-s*7.8-p.x)*.4,cl(p.z+p.sd*2,-6,6),false,dt)}
-function aiOff(p,dt){if(G.scr&&G.scr.p===p)return scrMove(p,dt);p.spT-=dt;if(p.spT<=0){p.spT=2+R()*2.5;p.jx=(R()-.5)*2;p.jz=(R()-.5)*1.6;p.cut=R()<.22&&p.i>0}
+function aiOff(p,dt){if(G.scr&&G.scr.p===p)return scrMove(p,dt);p.spT-=dt;if(p.spT<=0){p.spT=2+R()*2.5;p.jx=(R()-.5)*2;p.jz=(R()-.5)*1.6;p.cut=R()<.26&&p.i>0&&!mates(p).some(q=>q.cut)}else if(p.cut&&hyp(hx(p.t)-dirOf(p.t)*1.6-p.x,p.z)<1.1){p.cut=false;p.spT=1.6+R()*2}
  let[x,z]=spot(p,1);if(p.cut){x=hx(p.t)-dirOf(p.t)*1.6;z=p.z*.25}go(p,x,cl(z,-7,7),hyp(x-p.x,z-p.z)>4||p.cut,dt)}
 function aiDef(p,dt){const m=G.pl.find(q=>q.t!==p.t&&q.i===p.i),h=hx(m.t),s=dirOf(m.t);const adv=B.x*s;let x,z,run=false;const has=B.o===m;
  if(adv<-1&&!has){const S=spot(m,0);x=S[0]*.85+h*.15;z=S[1]*.7;run=true}
@@ -1321,7 +1321,7 @@ function hlStep(dt){const h=HP,c=h.c;G.time=(G.time||0)+dt;
  if(hoop){/* шийдийн камер: бөмбөг орох мөч, тор, самбар бүтнээрээ */
   const st=envK==='street',g=(p[2]>=0?1:-1),u=smo(c.t0-.78,c.t0+.9,h.t);hv.set(c.h-h.s*lerp(3.5,3.15,u),lerp(2.15,2.35,u),g*lerp(2.5,2.15,u));hv2.set(c.h-h.s*.12,lerp(3.0,2.72,smo(c.t0,c.t0+.5,h.t)),0);if(!h.sh){h.sh=1;h.cam=0}k=k2=1}
  else{hlPos(hv,c,p,h);const up=smo(c.rel,c.rel+.5,h.t),dx=B.x-p[0],dy=cl(B.y-1.2,-.4,3.2),dz=B.z-p[2],lm=Math.min(1,1.0/Math.max(.01,hyp(dx,dz)));hv2.set(p[0]+dx*lm*(.25+.5*up),1.12+p[1]*.6+(h.far?up*dy*.15:smo(c.rel-.9,c.t0,h.t)*.95),p[2]+dz*lm*(.25+.5*up));
-  if(!h.far){const n=smo(c.rel-1.1,c.t0-.05,h.t);hv2.x=lerp(hv2.x,c.h,.42*n);hv2.z=lerp(hv2.z,0,.42*n)}k=1-Math.exp(-dt*(3.4+v*2.4));k2=1-Math.exp(-dt*(6+v*5))}
+  if(!h.far){const n=.42*smo(c.rel-1.1,c.t0-.05,h.t)+.36*smo(c.rel+.05,c.t0-.05,h.t);hv2.x=lerp(hv2.x,c.h,n);hv2.z=lerp(hv2.z,0,n)}k=1-Math.exp(-dt*(3.4+v*2.4));k2=1-Math.exp(-dt*(6+v*5))}
  if(!h.cam){h.cam=1;h.cp=hv.clone();h.cl=hv2.clone()}else{h.cp.lerp(hv,k);h.cl.lerp(hv2,k2)}
  cam.position.copy(h.cp);cam.up.set(0,1,0);cam.fov=pt?62:hoop?40:44;cam.updateProjectionMatrix();look.copy(h.cl);cam.lookAt(look);
  const w=envK!=='street'&&cam.position.z<4;if(nearG)nearG.visible=w;(crowdM.near||[]).forEach(o=>o.visible=w);for(const n of nearB)n.visible=w;ring.visible=false;
