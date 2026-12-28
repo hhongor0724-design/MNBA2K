@@ -231,7 +231,7 @@ button{cursor:pointer;border:0}
 <div class="dlg" id="err" hidden><div class="box"><h2>3D ачаалагдсангүй</h2><p>Интернэт холболтоо шалгаад дахин нээнэ үү. Browser WebGL дэмждэг байх шаардлагатай.</p></div></div>
 
 <script src="three.min.js"></script>
-<script src="human.js?v=4"></script>
+<script src="human.js?v=5"></script>
 <script src="league.js?v=3"></script>
 <script src="kitfonts.js?v=1"></script>
 <style>
@@ -1784,7 +1784,7 @@ function edTick(dt){if(edQ&&(edZ+=dt)>.07){edZ=0;edQ=0;sides[0].k='';const o=sid
 function meForm(m){edN=m;const b=m||{n:'',num:7,pos:'PG',ht:188,sk:1,hr:4,bd:0,fs:0,team:''};edD=Object.assign({},b);if(!Array.isArray(edD.mw))edD.mw=Human.weights(edD.n||'Шинэ тоглогч');else edD.mw=edD.mw.slice();if(!m){const p={pos:b.pos,ht:b.ht};RATE.by(p,60);for(const k of RATE.K)edD[k]=p[k]}edT='gen';edY=0;$('meB').innerHTML='';$('meF').hidden=false;$('sMe').classList.add('ed');fcDraw();edShow()}
 function fcDraw(){const m=edN,q=edD,o=(L,v)=>L.map(([a,b])=>`<option value="${a}"${String(a)===String(v)?' selected':''}>${b}</option>`).join(''),T_=[['gen','Ерөнхий'],['hair','Арьс, үс'],...FS.map((f,i)=>['f'+i,f[0]])];
  let h='';if(edT==='gen')h=`<div class="mf"><label class="w2">Нэр<input id="fN" maxlength="16" value="${esc(q.n)}" placeholder="Нэрээ бич"></label><label>Дугаар<input id="fU" inputmode="numeric" maxlength="2" value="${esc(q.num)}"></label><label>Байрлал<select id="fP">${o(['PG','SG','SF','PF','C'].map(x=>[x,x]),q.pos)}</select></label><label class="w2">Өндөр: <b id="fHv">${q.ht}</b> см<input type="range" id="fH" min="165" max="220" value="${q.ht}"></label>${m?'':`<label class="w2">Тоглох хэв маяг<select id="fA">${o(Object.entries(ARCH).map(([k,v])=>[k,v[0]]),q.ar||'shot')}</select></label>`}</div>`;
- else if(edT==='hair')h=`<div class="fl">Арьс<div class="sw">${SKN.map((c,i)=>`<button data-sk="${i}" style="background:${c}" aria-label="Арьсны өнгө ${i+1}" aria-pressed="${q.sk===i}"></button>`).join('')}</div></div><div class="fl">Үс<div class="op">${['Богино','Хуссан','Өтгөн','Боолттой','Фэйд'].map((t,i)=>`<button data-hr="${i}" aria-pressed="${q.hr===i}">${t}</button>`).join('')}</div></div><div class="fl">Сахал<div class="op">${['Үгүй','Тийм'].map((t,i)=>`<button data-bd="${i}" aria-pressed="${(q.bd?1:0)===i}">${t}</button>`).join('')}</div></div>`;
+ else if(edT==='hair')h=`<div class="fl">Арьс<div class="sw">${SKN.map((c,i)=>`<button data-sk="${i}" style="background:${c}" aria-label="Арьсны өнгө ${i+1}" aria-pressed="${q.sk===i}"></button>`).join('')}</div></div><div class="fl">Үс<div class="op">${['Богино','Хуссан','Хажуу тийш','Боодолтой','Өндөр фэйд'].map((t,i)=>`<button data-hr="${i}" aria-pressed="${q.hr===i}">${t}</button>`).join('')}</div></div><div class="fl">Сахал<div class="op">${['Үгүй','Тийм'].map((t,i)=>`<button data-bd="${i}" aria-pressed="${(q.bd?1:0)===i}">${t}</button>`).join('')}</div></div>`;
  else h=`<div class="sl">${FS[+edT[1]][1].map(([k,t,a,b])=>`<label><span>${t}</span><input type="range" data-w="${k}" min="${a}" max="${b}" step=".05" value="${cl(q.mw[k],a,b)}"></label>`).join('')}</div>`;
  $('meF').innerHTML=`<div class="tabs">${T_.map(([k,t])=>`<button data-t="${k}" aria-pressed="${edT===k}">${t}</button>`).join('')}</div>${h}<p id="fE" role="alert"></p><div class="row"><button class="big" id="fO">${m?'Хадгалах':'Үүсгэх'}</button>${edT!=='gen'?'<button class="sec" id="fZ">Санамсаргүй нүүр</button>':''}${cfg.me.length?'<button class="sec" id="fX">Болих</button>':''}</div>`}
 const edEnd=()=>{edD=edN=null;$('sMe').classList.remove('ed')};
@@ -2187,7 +2187,7 @@ function refMk(){refKill();if(G.half||G.mode!=='arena'||!G.user)return;for(let i
   /* ханцуй ба урт өмд */
   const tube=(a,e,u0,u1,r0,r1,m)=>{const A=W(a),v=W(e).clone().sub(A),l=v.length(),g=new T.CylinderGeometry(r0,r1,l*(u1-u0),14,1);own.push(g);const q=new T.Mesh(g,m);q.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),v.clone().normalize());q.position.copy(v).multiplyScalar((u0+u1)/2);q.castShadow=true;b.B[a].add(q)};
   const ball=(a,r,m)=>{const g=new T.SphereGeometry(r,12,10);own.push(g);const q=new T.Mesh(g,m);b.B[a].add(q)};
-  for(const s of['L','R']){tube('ua'+s,'fa'+s,-.02,.60,.088,.090,mg);ball('ua'+s,.089,mg);tube('ul'+s,'ll'+s,.45,1.02,.118,.082,mk);ball('ll'+s,.080,mk);tube('ll'+s,'ft'+s,0,.96,.080,.066,mk)}
+  for(const s of['L','R']){tube('ua'+s,'fa'+s,.02,.60,.082,.092,mg);ball('ua'+s,.081,mg);tube('ul'+s,'ll'+s,.45,1.02,.128,.092,mk);ball('ll'+s,.091,mk);tube('ll'+s,'ft'+s,0,.96,.090,.074,mk)}
   b.g.children[0].material.slice(3,5).forEach(m=>m.color.set('#0a0b0e'));
   refl(b.g);scene.add(b.g);const p={i,d,b,x:0,z:0,y:0,vx:0,vz:0,vy:0,f:0,ph:R()*6,act:null,cd:0,stun:0,hs:1,sta:1,own,s:{},sg:null,sgT:0};Object.defineProperty(p,'t',{get:()=>poss});refs.push(p)}
  refs[0].x=0;refs[0].z=-1.02;refs[0].f=0;refs[1].x=4;refs[1].z=8.05;refs[1].f=PI}
