@@ -473,6 +473,23 @@ const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=
 
 /* ---------- Шал: агч модны PBR + лак + тольны тусгал ---------- */
 const GL2=rd.capabilities.isWebGL2,TW=[232,203,172],TWS='#e8cbac',ldT=(u,srgb)=>{const t=new T.TextureLoader().load(u);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(16,rd.capabilities.getMaxAnisotropy());if(srgb)t.encoding=T.sRGBEncoding;return t};
+/* ---------- Гэрлийн ойлт: шал, LED самбараас ойсон гэрлийг бүх PBR материалд нэмнэ ---------- */
+const GIU={gF:{value:null},gB:{value:new T.Vector4(-17,-10.625,1/34,1/21.25)},gK:{value:0},gA:{value:new T.Vector3()},gL:{value:[0,1,2,3].map(()=>new T.Vector3())},gQ:{value:0}};
+{const P=T.MeshStandardMaterial.prototype,N=T.Material.prototype.onBeforeCompile;
+ const G=`uniform sampler2D gF;uniform vec4 gB;uniform float gK,gQ;uniform vec3 gA,gL[4];
+ vec3 gLed(vec3 p,vec3 n,vec3 c,vec3 nb,vec3 col,float ar){vec3 d=c-p;float q=dot(d,d);d*=inversesqrt(q);return col*ar*max(dot(n,d)*.85+.15,0.)*max(-dot(nb,d),0.)/(q+.7);}
+ vec3 gBounce(vec3 p,vec3 n){vec2 q=p.xz+n.xz*(.12+max(p.y,0.)*.55);vec2 u=(q-gB.xy)*gB.zw;vec2 e=smoothstep(vec2(-.03),vec2(.03),u)*smoothstep(vec2(-.03),vec2(.03),1.-u);float h=max(p.y,0.);
+  vec3 a=texture2D(gF,clamp(u,.01,.99)).rgb;a=mix(a*a,gA,smoothstep(.15,2.4,h)*.75)*e.x*e.y;a=max(mix(vec3(dot(a,vec3(.3,.59,.11))),a,1.35),vec3(0.));float dn=.5-.5*n.y;dn*=mix(dn,1.,.35);vec3 r=a*dn*mix(1.,.42,smoothstep(0.,2.6,h));
+  if(gQ>.0){vec3 k=gLed(p,n,vec3(clamp(p.x,-3.8,3.8),.48,-8.82),vec3(0.,0.,1.),gL[0],2.6);k+=gLed(p,n,vec3(clamp(p.x,-14.3,-9.1),.4,-10.37),vec3(0.,0.,1.),gL[1],1.6)+gLed(p,n,vec3(clamp(p.x,9.1,14.3),.4,-10.37),vec3(0.,0.,1.),gL[1],1.6);
+   float s=p.x<0.?-1.:1.,zz=p.z<0.?-1.:1.;k+=gLed(p,n,vec3(s*16.57,.36,clamp(p.z,zz>0.?2.9:-8.3,zz>0.?8.3:-2.9)),vec3(-s,0.,0.),gL[2],1.7);k+=gLed(p,n,vec3(clamp(p.x,-6.5,6.5),.33,10.42),vec3(0.,0.,-1.),gL[3],1.8);r+=k*gQ;}
+  return r*gK;}
+ `;
+ Object.defineProperty(P,'onBeforeCompile',{configurable:true,get(){const m=this;return m._gi||(m._gi=(s,x)=>{(m._ob||N).call(m,s,x);Object.assign(s.uniforms,GIU);
+  s.fragmentShader=G+s.fragmentShader.replace('#include <lights_fragment_begin>',`#include <lights_fragment_begin>
+  #if defined(RE_IndirectDiffuse)
+  if(gK>0.)irradiance+=PI*gBounce(cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz,inverseTransformDirection(normal,viewMatrix));
+  #endif`)})},set(f){this._ob=f}});
+ P.customProgramCacheKey=function(){return'gi'+(this._ob||'').toString()}}
 const floorM=new T.MeshStandardMaterial({color:isTouch?'#f6d3a6':'#ffffff',roughness:.3,envMapIntensity:.38});
 const mkRT=(w,h)=>{const r=new T.WebGLRenderTarget(w,h,{minFilter:GL2?T.LinearMipmapLinearFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:GL2,encoding:T.sRGBEncoding});if(GL2){r.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType)}return r};
 const rt=mkRT(isTouch?640:1280,isTouch?360:720),rcam=new T.PerspectiveCamera(),U={tR:{value:rt.texture},tD:{value:rt.depthTexture||null},uM:{value:new T.Matrix4()},uK:{value:1},uP:{value:0},uH:{value:1},uT:{value:0},uC:{value:0},tW:{value:ldT('tex/wood_c.jpg')},tN:{value:ldT('tex/wood_n.jpg')},uNF:{value:new T.Vector4(.1,70,rt.width,rt.height)}};rcam.layers.set(1);
@@ -492,6 +509,24 @@ floorM.onBeforeCompile=s=>{for(const k of['tR','tD','uM','uK','uP','tW','tN','uN
    vec3 c=vec3(0.);for(int i=0;i<8;i++){float t=(float(i)+.5)/8.,a=float(i)*2.39996+j;c+=s2l(textureLod(tR,q+vec2(cos(a),sin(a)*2.1)*sqrt(t)*ra,ld).rgb);}
    float F=mix(.06,.25,pm)+.80*pow(1.-nv,4.2);vec3 rf=c/8.*at*F*uK;gl_FragColor=uP>.5?vec4(gl_FragColor.rgb*(1.-F)+rf*1.35,1.):LinearTosRGB(vec4(s2l(gl_FragColor.rgb)*(1.-F)+rf,1.));}`:`#include <encodings_fragment>
  if(uK>.0){vec2 q=vR.xy/vR.w;gl_FragColor.rgb+=texture2D(tR,q).rgb*(.05+.5*pow(1.-normalize(cameraPosition-vWp).y,4.))*uK;}`)};
+/* шалны өнгийг жижиг, бүдэг зураг болгож ойлтод ашиглана */
+function giFloor(cv,b,wood){const W=72,H=46,c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(cv,0,0,W*2,H*2);const d=g.getImageData(0,0,W*2,H*2).data,A=new Float32Array(W*H*3),lin=v=>Math.pow(v/255,2.2),o=new Uint8Array(W*H*4),av=[0,0,0];
+ for(let y=0;y<H*2;y++)for(let x=0;x<W*2;x++){const i=(y*W*2+x)*4,j=((y>>1)*W+(x>>1))*3,w=wood&&Math.abs(d[i]-232)+Math.abs(d[i+1]-203)+Math.abs(d[i+2]-172)<40;A[j]+=lin(d[i])*.25;A[j+1]+=lin(d[i+1])*(w?.715:1)*.25;A[j+2]+=lin(d[i+2])*(w?.515:1)*.25}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const s=[0,0,0];let n=0;for(let v=-1;v<=1;v++)for(let u=-1;u<=1;u++){const X=x+u,Y=y+v;if(X<0||Y<0||X>=W||Y>=H)continue;const k=(2-Math.abs(u))*(2-Math.abs(v)),j=(Y*W+X)*3;n+=k;for(let q=0;q<3;q++)s[q]+=A[j+q]*k}const j=(y*W+x)*4;for(let q=0;q<3;q++){const l=s[q]/n;av[q]+=l/(W*H);o[j+q]=Math.sqrt(l)*255+.5}o[j+3]=255}
+ const t=new T.DataTexture(o,W,H,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return{t,av,b}}
+let giA=null,giS=null,giC=null,giEnv={};
+function giLed(){const m=ledM.map;if(!m)return;const c=document.createElement('canvas');c.width=64;c.height=1;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(m.image,0,0,64,1);const d=g.getImageData(0,0,64,1).data;giC=new Float32Array(192);for(let i=0;i<64;i++)for(let k=0;k<3;k++)giC[i*3+k]=Math.pow(d[i*4+k]/255,2.2)}
+const giSeg=(v,u,w)=>{v.set(0,0,0);for(let i=0;i<12;i++){const j=((Math.floor((u+w*(i+.5)/12)*64)%64)+64)%64*3;v.x+=giC[j]/12;v.y+=giC[j+1]/12;v.z+=giC[j+2]/12}};
+/* тоглогчгүй заалыг HDR гэрэлтэй нь зургийг нь авч, гялгар гадаргын тусгал болгоно */
+function giProbe(st,x,y,z){const hid=[],keep=new Set([...arenaO,...crowdM,street]),tmp=[];scene.traverse(o=>{const m=o.material;if(m&&o.visible&&(Array.isArray(m)?m:[m]).some(q=>q.transparent)){hid.push(o)}});for(const o of scene.children)if(!o.isLight&&o.visible&&!keep.has(o))hid.push(o);for(const o of hid)o.visible=false;
+ if(!st){const L=new T.MeshBasicMaterial({color:new T.Color(9,8.6,8),fog:false}),g=new T.BoxGeometry(2.6,.1,1);for(let a=-12;a<=12;a+=6)for(let b=-12;b<=12;b+=8){const m=new T.Mesh(g,L);m.position.set(a,8.6+y,b);scene.add(m);tmp.push(m)}}
+ const uk=U.uK.value,gk=GIU.gK.value,e0=scene.environment,bg=scene.background,sa=rd.shadowMap.autoUpdate;U.uK.value=0;GIU.gK.value=0;Human.lodB(2);scene.position.set(-x,-y,-z);scene.updateMatrixWorld(true);rd.shadowMap.autoUpdate=false;rd.shadowMap.needsUpdate=true;const fm=st?street.fl:floorM,fc=fm.color.clone(),ei=[amb.intensity];fm.color.multiplyScalar(.12);if(!st)amb.intensity=.1;const pm=new T.PMREMGenerator(rd);let t=null;try{t=pm.fromScene(scene,.03,.1,120)}finally{pm.dispose();scene.background=bg;fm.color.copy(fc);amb.intensity=ei[0];scene.position.set(0,0,0);for(const m of tmp)scene.remove(m);for(const o of hid)o.visible=true;scene.updateMatrixWorld(true);rd.shadowMap.autoUpdate=sa;rd.shadowMap.needsUpdate=true;U.uK.value=uk;GIU.gK.value=gk;Human.lodB(0);rd.setRenderTarget(null)}
+ return t}
+function giSet(){const st=envK==='street';
+ if(st){if(!giS)giS=giFloor(street.fl.map.image,[street.fb[0],street.fb[1],1/street.fb[2],1/street.fb[3]],0)}else{if(giA)giA.t.dispose();giA=giFloor(floorM.map.image,[-17,-10.625,1/34,1/21.25],1);giLed()}
+ const f=st?giS:giA;GIU.gF.value=f.t;GIU.gB.value.set(...f.b);GIU.gA.value.set(...f.av);GIU.gQ.value=st?0:1;
+ try{const k=st?'s':'a';if(!(st&&giEnv.s)){const n=giProbe(st,st?8:0,st?1.6:2.2,0);if(giEnv[k])giEnv[k].dispose();giEnv[k]=n}scene.environment=giEnv[k].texture}catch(e){console.warn(e)}}
+const giTick=()=>{const st=envK==='street';GIU.gK.value=playing&&GIU.gF.value?(st?.8:.95)*(G.big&&G.big.dk?.12:1):0;GIU.gQ.value=!st&&lvl>1?1:0;if(!st&&giC&&ledM.map){const o=ledM.map.offset.x,L=GIU.gL.value;giSeg(L[0],o,.3);giSeg(L[1],o,.21);giSeg(L[2],o,.22);giSeg(L[3],o,.5);for(const v of L)v.multiplyScalar(1.1)}};
 const mdv=new T.Vector3();
 function mirror(){{const m=lvl>=2;U.uK.value=m?1:0;if(!m||envK==='street')return}Human.lodB(2);rcam.fov=cam.fov;rcam.aspect=cam.aspect;rcam.near=.1;rcam.far=70;rcam.updateProjectionMatrix();rcam.position.set(cam.position.x,-cam.position.y,cam.position.z);rcam.up.set(0,-1,0);cam.updateMatrixWorld();{const d=rcam.position.clone();cam.getWorldDirection(mdv);rcam.lookAt(d.x+mdv.x*10,d.y-mdv.y*10,d.z+mdv.z*10)}rcam.updateMatrixWorld();
  U.uM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(rcam.projectionMatrix).multiply(rcam.matrixWorldInverse);const b=scene.background,a=rd.shadowMap.autoUpdate;scene.background=null;rd.shadowMap.autoUpdate=false;rd.setRenderTarget(rt);rd.setClearColor(0,1);rd.clear();rd.render(scene,rcam);Human.lodB(0);rd.setRenderTarget(null);rd.shadowMap.autoUpdate=a;scene.background=b}
@@ -522,7 +557,7 @@ const PP=(()=>{const ok=!isTouch&&GL2&&!!rd.extensions.get('EXT_color_buffer_flo
 /* гүний бүдгэрэл: талбайгаас цааших үзэгчид зөөлөн бүдгэрнэ */
 function dofV(cm){if(cm!==cam||!playing)return[0,0,1];const st=envK==='street';if(HP){const d=hyp(cm.position.x-ballO.position.x,cm.position.z-ballO.position.z);return[d+(st?5:3.2),.95,st?16:7]}return st?[26,.8,30]:[Math.max(16.5,hyp(HX*dirOf(poss)-cm.position.x,cm.position.z)+2.2),1,8]}
 const post=()=>PP.ok&&lvl>=2;
-const draw=()=>{Human.lodC(lvl);if(!scene.obr){scene.obr=1;scene.onBeforeRender=()=>Human.lodB(1)}const p=post();rd.toneMapping=p?T.NoToneMapping:T.CustomToneMapping;U.uP.value=p?1:0;const m=!playing;if(m&&!$('cov').hidden&&!$('menu').hidden)return;if(!m)mirror();else if(show.fog)show.fog=null;if(p)PP.run(m?show:scene,m?scam:cam,m||envK==='street');else rd.render(m?show:scene,m?scam:cam)};
+const draw=()=>{Human.lodC(lvl);if(!scene.obr){scene.obr=1;scene.onBeforeRender=()=>Human.lodB(1)}const p=post();rd.toneMapping=p?T.NoToneMapping:T.CustomToneMapping;U.uP.value=p?1:0;const m=!playing;if(m&&!$('cov').hidden&&!$('menu').hidden)return;if(!m)mirror();else if(show.fog)show.fog=null;giTick();if(p)PP.run(m?show:scene,m?scam:cam,m||envK==='street');else rd.render(m?show:scene,m?scam:cam);GIU.gK.value=0};
 add(new T.PlaneGeometry(34,21.25),floorM,0,0,0).rotation.x=-PI/2;scene.children[scene.children.length-1].receiveShadow=true;
 function paintFloor(){
  const h=cfg.teams[cfg.t[0]],AP='#0c0f18',KEYC='#9c0c16',MID='#231a80';
@@ -679,7 +714,7 @@ function buildStreet(){if(stBuilt)return;stBuilt=true;const S_=street,rr=(()=>{l
   // элэгдсэн нарийн цагаан шугам
   on(()=>{g.lineWidth=.05;g.strokeStyle='rgba(214,226,228,.62)';const a=Math.asin(6.6/6.75);g.beginPath();g.moveTo(14.3,-6.6);g.lineTo(HX-6.75*Math.cos(a),-6.6);g.arc(HX,0,6.75,PI+a,PI-a,true);g.lineTo(14.3,6.6);g.stroke();g.beginPath();g.arc(8.15,0,1.85,PI/2,PI*1.5);g.stroke();g.beginPath();g.moveTo(14.3,-7.6);g.lineTo(14.3,-3.02);g.moveTo(14.3,3.02);g.lineTo(14.3,7.6);g.moveTo(14.3,-7.6);g.lineTo(X0+.5,-7.6);g.moveTo(14.3,7.6);g.lineTo(X0+.5,7.6);g.stroke()});
   g.globalCompositeOperation='source-atop';for(let i=0;i<900;i++){g.fillStyle='rgba(56,80,92,.20)';g.fillRect(rr()*W,rr()*H,k*(.02+rr()*.10),k*.02)}g.globalCompositeOperation='source-over'})});
- pln(W0,H0,cm,XM,0,0);
+ pln(W0,H0,cm,XM,0,0);street.fl=cm;street.fb=[X0,-Z0,W0,H0];
  // цагиргийн талын тоосгон зам, ягаан хашлага, цаана нь машины зогсоол
  const pave=(rx,ry,c)=>L('#fff',{map:tx(256,256,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);for(let y=0;y<8;y++)for(let x=-1;x<5;x++){const o=(y%2)*32;g.fillStyle=`rgba(${rr()<.5?'20,26,28':'205,205,195'},${.04+rr()*.13})`;g.fillRect(x*64+o+1.5,y*32+1.5,61,29)}g.strokeStyle='rgba(18,24,26,.55)';g.lineWidth=2;for(let y=0;y<=8;y++){g.beginPath();g.moveTo(0,y*32);g.lineTo(W,y*32);g.stroke();for(let x=0;x<5;x++){const o=(y%2)*32;g.beginPath();g.moveTo(x*64+o,y*32);g.lineTo(x*64+o,y*32+32);g.stroke()}}},rx,ry)});
  pln(2.9,64,pave(2.2,48,'#6c7673'),X1+1.55,-.018,4);pln(9.5,80,pave(7,60,'#7b7a72'),25.2,-.022,6);A(box(.16,.14,H0+.6),L('#a22b44'),X1+.17,.05,0);
@@ -793,7 +828,7 @@ let ready=false;function start(user){if(!ready)return;
  G.sc=[0,0];G.tf=[0,0];G.box=[];G.gone=null;G.ot=0;G.end=0;G.clr=false;G.ft=null;G.keep=null;G.scr=null;G.dr=null;G.dz=[0,0];G.ce=null;G.ceT=0;G.pr=null;G.celB=0;G.zc=null;G.zp=-1;G.za=null;myZ=0;B.fl=null;tmo=[];mk1.visible=false;G.q=1;G.ck=G.len;G.sh=SHC();G.on=true;G.last=null;G.quarterEnd=0;G.to=G.half?1:2;G.tl=G.half?[1,1]:[2,2];NET.to=NET.tq=null;if(NET.on)$('tmd').hidden=true;G.ato=G.half?0:2;G.en=new Map();G.ls=null;G.rn=0;G.bc=G.fr=0;G.cheer=0;
  for(let t=0;t<(G.mode==='train'?1:2);t++)for(let i=0;i<G.n;i++){const d=G.tm[t].p[i]||G.tm[t].p[0],b=Human.make(G.tm[t],d,i);refl(b.g);scene.add(b.g);
   G.pl.push({t,i,d,b,x:0,z:0,y:0,vx:0,vz:0,vy:0,f:0,ph:R()*6,act:null,cd:0,stun:0,cs:0,fin_:0,think:0,spT:0,sd:1,plan:'side',held:0,sta:1,hs:1,s:{pts:0,reb:0,ast:0,stl:0,blk:0,pf:0}})}
- if(user&&NET.h)mkC();G.pb=null;G.pbC=1;G.cb=null;poss=R()<.5?0:1;refMk();setEnv(stv?'street':'arena');if(stv)streetCrowd();else{paintFloor();paintRib();paintJumbo();paintFlags();seatCrowd()}hudTeams();
+ if(user&&NET.h)mkC();G.pb=null;G.pbC=1;G.cb=null;poss=R()<.5?0:1;refMk();setEnv(stv?'street':'arena');if(stv)streetCrowd();else{paintFloor();paintRib();paintJumbo();paintFlags();seatCrowd()}giSet();hudTeams();
  if(G.mode==='train'){poss=0;const p=G.pl[0];p.x=5;p.z=0;p.f=PI/2;G.st='live';give(p);trStart(cfg.dr||'free')}else if(G.half){startPos();if(!user)check(poss)}else if(user)startPos();else tip();
 }
 /* гарааны байрлал, «check» эсвэл маргаантай бөмбөг */
@@ -2245,7 +2280,7 @@ const shLv=()=>{const w=!isTouch&&lvl>=3;if(f2.castShadow!==w){f2.castShadow=w;s
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);music(false)}else if(!playing)music(true)});
 async function boot(d){take(d);await bkGet();pickers();sndL();const pb=$('play0');pb.disabled=true;try{await KIT.load();await loadMC();syncMe();fixSt();await Human.load(v=>{pb.textContent='Ачаалж байна '+Math.round(v*100)+'%';$('bar').firstElementChild.style.width=v*100+'%'})}catch(e){console.error(e);$('err').hidden=false;return}ready=true;pb.disabled=false;pb.textContent='Дэлгэц дээр дарж эхэлнэ үү';$('bar').hidden=true;setQ();menu();window.claude?.hot?.snapshot?.(()=>cfg);requestAnimationFrame(loop);
  document.fonts?.load&&Promise.all([document.fonts.load('700 40px Oswald','Өү1'),document.fonts.load('600 40px Oswald','Өү1')]).then(()=>{if(playing||!ready)return;fillSide(0);fillSide(1)}).catch(()=>{})}
-window.__t={FC:k=>FCL=k,cel,CELS,celEnd,hx,blkr,mark,refs:()=>refs,refSig,BB,passT,hlTop,move,get HR(){return HR},get HP(){return HP},hlNext,hlEnd,hlPlay,get scT(){return scT},qS:qStart,scored,setFCL(v){FCL=v},get CN(){return CN},setFK(v){FK=v},NET,fence,nHost,nJoin,hGo,vo,VO,get c2(){return NET.C[0]&&NET.C[0].p},HU,hRecv,nPick,nPicked,nCast,nTeams,nSwap,callBall,nTmo,get gS(){return gS},get edD(){return edD},Sp,dsFire,timeout,seg,TL,PP,C2,get lvl(){return lvl},setLvl(v){lvl=v;hi=v>0;ratio();size()},rd,mirror,rt,floorM,U,samp,pose,pick,feet,ballO,setPoss(v){poss=v},give,ftStart,persFoul,step,cl,inp,K,A,get poss(){return poss},check,Human,cam,look,scene,street,get MC(){return MC},RD,RU,RX,cont,green,ideal,goTo,play,doMove,callScreen,G,B,cfg,frame,draw,get ctl(){return ctl},shoot,release};
+window.__t={GIU,giSet,setEnvTex(o){scene.environment=o?giEnv[envK===`street`?`s`:`a`].texture:envK===`street`?skyEnv:arEnv},get env(){return scene.environment},FC:k=>FCL=k,cel,CELS,celEnd,hx,blkr,mark,refs:()=>refs,refSig,BB,passT,hlTop,move,get HR(){return HR},get HP(){return HP},hlNext,hlEnd,hlPlay,get scT(){return scT},qS:qStart,scored,setFCL(v){FCL=v},get CN(){return CN},setFK(v){FK=v},NET,fence,nHost,nJoin,hGo,vo,VO,get c2(){return NET.C[0]&&NET.C[0].p},HU,hRecv,nPick,nPicked,nCast,nTeams,nSwap,callBall,nTmo,get gS(){return gS},get edD(){return edD},Sp,dsFire,timeout,seg,TL,PP,C2,get lvl(){return lvl},setLvl(v){lvl=v;hi=v>0;ratio();size()},rd,mirror,rt,floorM,U,samp,pose,pick,feet,ballO,setPoss(v){poss=v},give,ftStart,persFoul,step,cl,inp,K,A,get poss(){return poss},check,Human,cam,look,scene,street,get MC(){return MC},RD,RU,RX,cont,green,ideal,goTo,play,doMove,callScreen,G,B,cfg,frame,draw,get ctl(){return ctl},shoot,release};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
 </script>
