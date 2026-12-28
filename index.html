@@ -464,8 +464,27 @@ const add=(g,m,x,y,z,p)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);(p||scen
 const box=(w,h,d)=>new T.BoxGeometry(w,h,d);
 const amb=new T.HemisphereLight('#d6defa','#4a3524',.36);scene.add(amb);
 amb.intensity=.2;const spot3=(x,y,z,tx,tz,i,a,p)=>{const l=new T.SpotLight('#fff4e4',i,0,a,p,1);l.position.set(x,y,z);l.target.position.set(tx,0,tz);scene.add(l,l.target);l.layers.enable(1);return l};amb.layers.enable(1);
-const sun=spot3(2,23,5,0,0,.8,.72,.55);sun.castShadow=true;sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);sun.shadow.camera.near=8;sun.shadow.camera.far=42;sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;sun.shadow.radius=3;
-const f1=spot3(-19,15,13,-2,0,.25,.62,.7),f2=spot3(19,15,13,2,0,.25,.62,.7);if(!isTouch)for(const l of[f2]){l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.camera.near=10;l.shadow.camera.far=48;l.shadow.bias=-.0006;l.shadow.normalBias=.02;l.shadow.radius=4}
+/* ---------- Сүүдэр (PCSS): shadow.radius = камерын near + гэрлийн хэмжээ(м)/10 ---------- */
+{const k='shadowmap_pars_fragment',c=T.ShaderChunk[k],a=c.indexOf('float getShadow( sampler2D'),i=c.indexOf('{',a);let n=0,e=i;for(;e<c.length;e++){if(c[e]==='{')n++;else if(c[e]==='}'&&!--n)break}
+ const NB=isTouch?6:12,NF=isTouch?9:24;
+ if(a>0&&rd.capabilities.isWebGL2)T.ShaderChunk[k]=c.slice(0,a)+`
+ float shD(sampler2D m,vec2 u){return unpackRGBAToDepth(texture2D(m,u));}
+ float getShadow(sampler2D shadowMap,vec2 shadowMapSize,float shadowBias,float shadowRadius,vec4 shadowCoord){
+  vec3 q=shadowCoord.xyz/shadowCoord.w;vec3 dx=dFdx(q),dy=dFdy(q);
+  if(q.x<=0.||q.x>=1.||q.y<=0.||q.y>=1.||q.z>1.)return 1.;
+  float nr=floor(shadowRadius),L=fract(shadowRadius)*10.;const float fr=48.;float zr=nr*fr/(fr-q.z*(fr-nr));
+  float dt=dx.x*dy.y-dx.y*dy.x;vec2 g=abs(dt)>1e-12?vec2(dy.y*dx.z-dx.y*dy.z,dx.x*dy.z-dy.x*dx.z)/dt:vec2(0.);float zs=nr*fr/((fr-nr)*zr*zr);/* м → z */
+  float W=1.5*zr;g=clamp(g,vec2(-W*zs*1.4),vec2(W*zs*1.4));
+  float an=6.2832*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));mat2 R=mat2(cos(an),sin(an),-sin(an),cos(an));
+  float S=min(L*3.4/max(zr-3.4,1.),1.1)/W,tx=1./shadowMapSize.x,bz=q.z+shadowBias,db=0.,nb=0.;S=max(S,2.*tx);
+  for(int i=0;i<${NB};i++){float t=(float(i)+.5)/${NB}.,h=float(i)*2.39996;vec2 o=R*vec2(cos(h),sin(h))*sqrt(t)*S;float d=shD(shadowMap,q.xy+o);if(d<bz+dot(g,o)-.012*zs){db+=d;nb+=1.;}}
+  if(nb<.5){vec2 o=vec2(0.);float d=shD(shadowMap,q.xy);if(d>=bz)return 1.;db=d;nb=1.;}
+  db/=nb;float zb=nr*fr/(fr-db*(fr-nr)),w=clamp(L*max(zr-zb,0.)/max(zb,1.)/W,1.35*tx,S);
+  float s=0.;for(int i=0;i<${NF};i++){float t=(float(i)+.5)/${NF}.,h=float(i)*2.39996+1.;vec2 o=R*vec2(cos(h),sin(h))*sqrt(t)*w;s+=step(bz+dot(g,o),shD(shadowMap,q.xy+o));}
+  return s/${NF}.;}
+ `+c.slice(e+1)}
+const sun=spot3(2,23,5,0,0,.8,.72,.55);sun.castShadow=true;sun.shadow.mapSize.set(isTouch?1536:3072,isTouch?1536:3072);sun.shadow.camera.near=8;sun.shadow.camera.far=48;sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;sun.shadow.radius=8.17;
+const f1=spot3(-19,15,13,-2,0,.25,.62,.7),f2=spot3(19,15,13,2,0,.25,.62,.7);if(!isTouch)for(const l of[f2]){l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.camera.near=8;l.shadow.camera.far=48;l.shadow.bias=-.0006;l.shadow.normalBias=.02;l.shadow.radius=8.2}
 {const e=new T.Scene(),L=new T.MeshBasicMaterial({color:new T.Color(9,8.6,8)}),Dk=new T.MeshBasicMaterial({color:'#0b0d12',side:T.BackSide});e.add(new T.Mesh(new T.BoxGeometry(40,18,40),Dk));for(let x=-12;x<=12;x+=6)for(let z=-12;z<=12;z+=8){const m=new T.Mesh(new T.BoxGeometry(2.6,.1,1),L);m.position.set(x,8.6,z);e.add(m)}const g=new T.Mesh(new T.BoxGeometry(40,.1,40),new T.MeshBasicMaterial({color:'#5a4530'}));g.position.y=-3;e.add(g);const pm=new T.PMREMGenerator(rd);scene.environment=pm.fromScene(e,.03).texture;pm.dispose()}
 const lumC=c=>{const n=parseInt(c.slice(1),16);return((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)/255},nearB=[];
 const refl=o=>o.traverse(q=>{if(!q.userData.fur)q.layers.enable(1)});
@@ -527,6 +546,13 @@ function giSet(){const st=envK==='street';
  const f=st?giS:giA;GIU.gF.value=f.t;GIU.gB.value.set(...f.b);GIU.gA.value.set(...f.av);GIU.gQ.value=st?0:1;
  try{const k=st?'s':'a';if(!(st&&giEnv.s)){const n=giProbe(st,st?8:0,st?1.6:2.2,0);if(giEnv[k])giEnv[k].dispose();giEnv[k]=n}scene.environment=giEnv[k].texture}catch(e){console.warn(e)}}
 const giTick=()=>{const st=envK==='street';GIU.gK.value=playing&&GIU.gF.value?(st?.8:.95)*(G.big&&G.big.dk?.12:1):0;GIU.gQ.value=!st&&lvl>1?1:0;if(!st&&giC&&ledM.map){const o=ledM.map.offset.x,L=GIU.gL.value;giSeg(L[0],o,.3);giSeg(L[1],o,.21);giSeg(L[2],o,.22);giSeg(L[3],o,.5);for(const v of L)v.multiplyScalar(1.1)}};
+/* хөл, бөмбөг, биеийн доорх нягт сүүдэр: нэг InstancedMesh */
+const ctS=(()=>{const N=52,g=new T.PlaneGeometry(1,1);g.rotateX(-PI/2);const al=new Float32Array(N),aA=new T.InstancedBufferAttribute(al,1);g.setAttribute('al',aA);
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,blending:T.CustomBlending,blendSrc:T.ZeroFactor,blendDst:T.OneMinusSrcAlphaFactor,vertexShader:'attribute float al;varying vec2 v;varying float a;void main(){v=uv*2.-1.;a=al;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;varying float a;void main(){float r=dot(v,v);if(r>1.)discard;float k=1.-smoothstep(.12,1.,sqrt(r));gl_FragColor=vec4(0.,0.,0.,a*k);}'});
+ const I=new T.InstancedMesh(g,m,N);I.frustumCulled=false;I.renderOrder=1;I.count=0;scene.add(I);const M4=new T.Matrix4(),Q=new T.Quaternion(),Y=new T.Vector3(0,1,0),P=new T.Vector3(),S=new T.Vector3(),W=new T.Vector3(),W2=new T.Vector3();let n=0;
+ const put=(x,z,f,w,l,a)=>{if(n>=N||a<.01)return;P.set(x,.011,z);Q.setFromAxisAngle(Y,f);S.set(w,1,l);M4.compose(P,Q,S);I.setMatrixAt(n,M4);al[n++]=a};
+ const body=b=>{if(!b.g.visible)return;const h=b.B.hip.getWorldPosition(W);put(h.x,h.z,0,1.5,1.5,.5*cl(1.35-h.y*.62,.12,1));for(const k of['ftL','ftR']){const e=b.B[k];if(!e)continue;e.getWorldPosition(W);const m=e.matrixWorld.elements,y=Math.max(0,W.y-.09);const fx=m[8],fz=m[10],f=Math.atan2(fx,fz),q=1/(1+y*5);put(W.x+Math.sin(f)*.085,W.z+Math.cos(f)*.085,f,.46+y*.7,.72+y*.7,.95*q*q)}};
+ const upd=()=>{n=0;I.visible=true;if(playing){for(const p of G.pl)body(p.b);for(const r of refs)if(r.b)body(r.b);if(ballO.visible){const p=ballO.position,y=Math.max(0,p.y-.12),q=1/(1+y*2.6);put(p.x,p.z,0,.42+y*.4,.42+y*.4,.85*q*q)}}I.count=n;I.instanceMatrix.needsUpdate=true;aA.needsUpdate=true};upd.I=I;return upd})();
 const mdv=new T.Vector3();
 function mirror(){{const m=lvl>=2;U.uK.value=m?1:0;if(!m||envK==='street')return}Human.lodB(2);rcam.fov=cam.fov;rcam.aspect=cam.aspect;rcam.near=.1;rcam.far=70;rcam.updateProjectionMatrix();rcam.position.set(cam.position.x,-cam.position.y,cam.position.z);rcam.up.set(0,-1,0);cam.updateMatrixWorld();{const d=rcam.position.clone();cam.getWorldDirection(mdv);rcam.lookAt(d.x+mdv.x*10,d.y-mdv.y*10,d.z+mdv.z*10)}rcam.updateMatrixWorld();
  U.uM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(rcam.projectionMatrix).multiply(rcam.matrixWorldInverse);const b=scene.background,a=rd.shadowMap.autoUpdate;scene.background=null;rd.shadowMap.autoUpdate=false;rd.setRenderTarget(rt);rd.setClearColor(0,1);rd.clear();rd.render(scene,rcam);Human.lodB(0);rd.setRenderTarget(null);rd.shadowMap.autoUpdate=a;scene.background=b}
@@ -557,7 +583,7 @@ const PP=(()=>{const ok=!isTouch&&GL2&&!!rd.extensions.get('EXT_color_buffer_flo
 /* гүний бүдгэрэл: талбайгаас цааших үзэгчид зөөлөн бүдгэрнэ */
 function dofV(cm){if(cm!==cam||!playing)return[0,0,1];const st=envK==='street';if(HP){const d=hyp(cm.position.x-ballO.position.x,cm.position.z-ballO.position.z);return[d+(st?5:3.2),.95,st?16:7]}return st?[26,.8,30]:[Math.max(16.5,hyp(HX*dirOf(poss)-cm.position.x,cm.position.z)+2.2),1,8]}
 const post=()=>PP.ok&&lvl>=2;
-const draw=()=>{Human.lodC(lvl);if(!scene.obr){scene.obr=1;scene.onBeforeRender=()=>Human.lodB(1)}const p=post();rd.toneMapping=p?T.NoToneMapping:T.CustomToneMapping;U.uP.value=p?1:0;const m=!playing;if(m&&!$('cov').hidden&&!$('menu').hidden)return;if(!m)mirror();else if(show.fog)show.fog=null;giTick();if(p)PP.run(m?show:scene,m?scam:cam,m||envK==='street');else rd.render(m?show:scene,m?scam:cam);GIU.gK.value=0};
+const draw=()=>{Human.lodC(lvl);if(!scene.obr){scene.obr=1;scene.onBeforeRender=()=>Human.lodB(1)}const p=post();rd.toneMapping=p?T.NoToneMapping:T.CustomToneMapping;U.uP.value=p?1:0;const m=!playing;if(m&&!$('cov').hidden&&!$('menu').hidden)return;if(!m)mirror();else if(show.fog)show.fog=null;giTick();ctS();if(p)PP.run(m?show:scene,m?scam:cam,m||envK==='street');else rd.render(m?show:scene,m?scam:cam);GIU.gK.value=0};
 add(new T.PlaneGeometry(34,21.25),floorM,0,0,0).rotation.x=-PI/2;scene.children[scene.children.length-1].receiveShadow=true;
 function paintFloor(){
  const h=cfg.teams[cfg.t[0]],AP='#0c0f18',KEYC='#9c0c16',MID='#231a80';
@@ -784,7 +810,7 @@ function streetCrowd(){for(const o of stCrowd){street.remove(o);o.geometry.dispo
  for(const[k,l]of[['near',sit],['stand',st]]){const o=Human.crowd(k,l,U);street.add(o);stCrowd.push(o)}}
 /* Орчин солих */
 let envK='';function setEnv(k){if(envK===k)return;envK=k;const s=k==='street';if(s)buildStreet();street.visible=s;for(const o of arenaO)o.visible=!s;for(const o of crowdM)o.visible=!s;scene.environment=s?skyEnv:arEnv;if(s)scene.background.set('#e6e6d8').convertSRGBToLinear();else scene.background.set('#020305');scene.fog.color.set(s?'#d5ddd4':'#05060c');if(s)scene.fog.color.convertSRGBToLinear();scene.fog.near=s?48:42;scene.fog.far=s?170:95;
- amb.color.set(s?'#cfe6ee':'#d6defa');amb.groundColor.set(s?'#5d5a58':'#4a3524');amb.intensity=s?.62:.20;U.uH.value=s?0:1;sun.color.set(s?'#ffd9ae':'#fff4e4');sun.intensity=s?1.05:1.02;sun.position.set(s?-1:2,s?24:23,s?15:5);sun.target.position.set(s?8:0,0,0);sun.angle=s?.62:.66;sun.shadow.camera.far=s?48:42;sun.target.updateMatrixWorld();f1.intensity=f2.intensity=s?.10:.42;rd.toneMappingExposure=s?1.0:1.12}
+ amb.color.set(s?'#cfe6ee':'#d6defa');amb.groundColor.set(s?'#5d5a58':'#4a3524');amb.intensity=s?.62:.20;U.uH.value=s?0:1;sun.color.set(s?'#ffd9ae':'#fff4e4');sun.intensity=s?1.18:1.52;sun.position.set(s?-1:2,s?24:23,s?15:5);sun.target.position.set(s?8:0,0,0);sun.angle=s?.62:.66;sun.shadow.radius=s?8.09:8.17;sun.target.updateMatrixWorld();f1.intensity=f2.intensity=s?.08:.24;rd.toneMappingExposure=s?1.0:1.12}
 
 function fence(){if(!street.sd)return;const c=cam.position;for(const[g,a,v,d]of street.sd)g.visible=(c[a]-v)*d<-.35}
 
@@ -1986,7 +2012,7 @@ const nTg=[];function tagStep(){const on=NET.on&&playing&&G.on&&!HP;for(let i=0;
 const nV=new T.Vector3(),nickOf=p=>{const q=NET.tg.find(q=>q[0]===p.t&&q[1]===p.i);return q&&q[2]};
 /* ---------- Баг сонгох 3D тайз ---------- */
 const show=new T.Scene(),scam=new T.PerspectiveCamera(30,1,.1,60),sides=[{L:[],x:-1},{L:[],x:1}],sLook=new T.Vector3(0,.9,0);show.environment=scene.environment;scam.position.set(-.6,1.5,5);
-{show.background=new T.Color('#05070c');show.add(new T.HemisphereLight('#e8eeff','#2a2226',.42));const k=new T.SpotLight('#fff3e2',1.45,0,.55,.6,1);k.position.set(1.5,6.5,6.5);k.target.position.set(0,.8,0);k.castShadow=true;k.shadow.mapSize.set(1024,1024);k.shadow.bias=-.0006;k.shadow.normalBias=.02;show.add(k,k.target);
+{show.background=new T.Color('#05070c');show.add(new T.HemisphereLight('#e8eeff','#2a2226',.42));const k=new T.SpotLight('#fff3e2',1.45,0,.55,.6,1);k.position.set(1.5,6.5,6.5);k.target.position.set(0,.8,0);k.castShadow=true;k.shadow.mapSize.set(1024,1024);k.shadow.camera.near=3;k.shadow.camera.far=48;k.shadow.radius=3.08;k.shadow.bias=-.0006;k.shadow.normalBias=.02;show.add(k,k.target);
  const f=new T.Mesh(new T.PlaneGeometry(40,20),M('#11141b',{roughness:.28,envMapIntensity:.6}));f.rotation.x=-PI/2;f.receiveShadow=true;show.add(f);
  for(const sd of sides){const g=new T.BufferGeometry(),x=sd.x;g.setAttribute('position',new T.Float32BufferAttribute(x<0?[-13,-.2,0,-.75,-.2,0,.75,6.5,0,-13,6.5,0]:[-.67,-.2,0,13,-.2,0,13,6.5,0,.83,6.5,0],3));const P=g.attributes.position.array,uv=[];for(let i=0;i<4;i++)uv.push((P[i*3]+(x<0?13:.75))/13.8,(P[i*3+1]+.2)/6.7);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex([0,1,2,0,2,3]);
   sd.m=new T.MeshBasicMaterial({color:'#fff',side:T.DoubleSide,fog:false});const b=sd.b=new T.Mesh(g,sd.m);b.position.z=-3.2;show.add(b);sd.r=new T.SpotLight('#fff',1.3,0,.6,.7,1);sd.r.position.set(x*6.5,4.2,-2.6);sd.r.target.position.set(x*1.9,1,.2);show.add(sd.r,sd.r.target)}}
@@ -2222,7 +2248,7 @@ function refMk(){refKill();if(G.half||G.mode!=='arena'||!G.user)return;for(let i
   /* ханцуй ба урт өмд */
   const tube=(a,e,u0,u1,r0,r1,m)=>{const A=W(a),v=W(e).clone().sub(A),l=v.length(),g=new T.CylinderGeometry(r0,r1,l*(u1-u0),14,1);own.push(g);const q=new T.Mesh(g,m);q.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),v.clone().normalize());q.position.copy(v).multiplyScalar((u0+u1)/2);q.castShadow=true;b.B[a].add(q)};
   const ball=(a,r,m)=>{const g=new T.SphereGeometry(r,12,10);own.push(g);const q=new T.Mesh(g,m);b.B[a].add(q)};
-  for(const s of['L','R']){tube('ua'+s,'fa'+s,.02,.60,.082,.092,mg);ball('ua'+s,.081,mg);tube('ul'+s,'ll'+s,.45,1.02,.128,.092,mk);ball('ll'+s,.091,mk);tube('ll'+s,'ft'+s,0,.96,.090,.074,mk)}
+  for(const s of['L','R']){tube('ua'+s,'fa'+s,.02,.60,.082,.092,mg);ball('ua'+s,.081,mg);tube('ul'+s,'ll'+s,.40,1.02,.134,.106,mk);ball('ll'+s,.106,mk);tube('ll'+s,'ft'+s,0,.96,.108,.092,mk);b.B['ll'+s].children[b.B['ll'+s].children.length-1].position.z-=.016}
   b.g.children[0].material.slice(3,5).forEach(m=>m.color.set('#0a0b0e'));
   refl(b.g);scene.add(b.g);const p={i,d,b,x:0,z:0,y:0,vx:0,vz:0,vy:0,f:0,ph:R()*6,act:null,cd:0,stun:0,hs:1,sta:1,own,s:{},sg:null,sgT:0};Object.defineProperty(p,'t',{get:()=>poss});refs.push(p)}
  refs[0].x=0;refs[0].z=-1.02;refs[0].f=0;refs[1].x=4;refs[1].z=8.05;refs[1].f=PI}
@@ -2280,7 +2306,7 @@ const shLv=()=>{const w=!isTouch&&lvl>=3;if(f2.castShadow!==w){f2.castShadow=w;s
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);music(false)}else if(!playing)music(true)});
 async function boot(d){take(d);await bkGet();pickers();sndL();const pb=$('play0');pb.disabled=true;try{await KIT.load();await loadMC();syncMe();fixSt();await Human.load(v=>{pb.textContent='Ачаалж байна '+Math.round(v*100)+'%';$('bar').firstElementChild.style.width=v*100+'%'})}catch(e){console.error(e);$('err').hidden=false;return}ready=true;pb.disabled=false;pb.textContent='Дэлгэц дээр дарж эхэлнэ үү';$('bar').hidden=true;setQ();menu();window.claude?.hot?.snapshot?.(()=>cfg);requestAnimationFrame(loop);
  document.fonts?.load&&Promise.all([document.fonts.load('700 40px Oswald','Өү1'),document.fonts.load('600 40px Oswald','Өү1')]).then(()=>{if(playing||!ready)return;fillSide(0);fillSide(1)}).catch(()=>{})}
-window.__t={GIU,giSet,setEnvTex(o){scene.environment=o?giEnv[envK===`street`?`s`:`a`].texture:envK===`street`?skyEnv:arEnv},get env(){return scene.environment},FC:k=>FCL=k,cel,CELS,celEnd,hx,blkr,mark,refs:()=>refs,refSig,BB,passT,hlTop,move,get HR(){return HR},get HP(){return HP},hlNext,hlEnd,hlPlay,get scT(){return scT},qS:qStart,scored,setFCL(v){FCL=v},get CN(){return CN},setFK(v){FK=v},NET,fence,nHost,nJoin,hGo,vo,VO,get c2(){return NET.C[0]&&NET.C[0].p},HU,hRecv,nPick,nPicked,nCast,nTeams,nSwap,callBall,nTmo,get gS(){return gS},get edD(){return edD},Sp,dsFire,timeout,seg,TL,PP,C2,get lvl(){return lvl},setLvl(v){lvl=v;hi=v>0;ratio();size()},rd,mirror,rt,floorM,U,samp,pose,pick,feet,ballO,setPoss(v){poss=v},give,ftStart,persFoul,step,cl,inp,K,A,get poss(){return poss},check,Human,cam,look,scene,street,get MC(){return MC},RD,RU,RX,cont,green,ideal,goTo,play,doMove,callScreen,G,B,cfg,frame,draw,get ctl(){return ctl},shoot,release};
+window.__t={ctS,GIU,giSet,setEnvTex(o){scene.environment=o?giEnv[envK===`street`?`s`:`a`].texture:envK===`street`?skyEnv:arEnv},get env(){return scene.environment},FC:k=>FCL=k,cel,CELS,celEnd,hx,blkr,mark,refs:()=>refs,refSig,BB,passT,hlTop,move,get HR(){return HR},get HP(){return HP},hlNext,hlEnd,hlPlay,get scT(){return scT},qS:qStart,scored,setFCL(v){FCL=v},get CN(){return CN},setFK(v){FK=v},NET,fence,nHost,nJoin,hGo,vo,VO,get c2(){return NET.C[0]&&NET.C[0].p},HU,hRecv,nPick,nPicked,nCast,nTeams,nSwap,callBall,nTmo,get gS(){return gS},get edD(){return edD},Sp,dsFire,timeout,seg,TL,PP,C2,get lvl(){return lvl},setLvl(v){lvl=v;hi=v>0;ratio();size()},rd,mirror,rt,floorM,U,samp,pose,pick,feet,ballO,setPoss(v){poss=v},give,ftStart,persFoul,step,cl,inp,K,A,get poss(){return poss},check,Human,cam,look,scene,street,get MC(){return MC},RD,RU,RX,cont,green,ideal,goTo,play,doMove,callScreen,G,B,cfg,frame,draw,get ctl(){return ctl},shoot,release};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
 </script>
