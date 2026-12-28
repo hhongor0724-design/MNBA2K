@@ -231,7 +231,7 @@ button{cursor:pointer;border:0}
 <div class="dlg" id="err" hidden><div class="box"><h2>3D ачаалагдсангүй</h2><p>Интернэт холболтоо шалгаад дахин нээнэ үү. Browser WebGL дэмждэг байх шаардлагатай.</p></div></div>
 
 <script src="three.min.js"></script>
-<script src="human.js?v=5"></script>
+<script src="human.js?v=6"></script>
 <script src="league.js?v=3"></script>
 <script src="kitfonts.js?v=1"></script>
 <style>
@@ -460,6 +460,13 @@ addEventListener('resize',()=>{ratio();size();if(ready&&!playing)showOn()});size
 /* ---------- Заал ---------- */
 const HX=12.425,RY=3.05,CL=14,CW=7.5;
 const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:new T.Color(c).convertSRGBToLinear(),roughness:.75},o));
+/* материалд GLSL нэмэх товчлол: hd=функц, at={chunk:нэмэх код}; vWq=дэлхийн байрлал */
+const NZ=`float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float n31(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+const mix_=(m,key,at)=>{m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vWq,vOq;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWq=(modelMatrix*vec4(transformed,1.)).xyz;vOq=transformed;');let f=s.fragmentShader;for(const k in at)f=f.replace(`#include <${k}>`,`#include <${k}>\n`+at[k]);s.fragmentShader=(isTouch?'#define LITE\n':'')+'varying vec3 vWq,vOq;'+NZ+'\n'+f};m.customProgramCacheKey=()=>'mx'+key;return m};
+/* будагтай төмөр: хэрэглээний толбо, зураас */
+const worn=(m,k=1)=>mix_(m,'worn'+k,{color_fragment:`float wo=n31(vWq*4.3)*.5+n31(vWq*11.)*.3+n31(vWq*29.)*.2;diffuseColor.rgb*=1.-${(k*.13).toFixed(2)}*smoothstep(.35,.8,wo);`,roughnessmap_fragment:`roughnessFactor=clamp(roughnessFactor+(wo-.45)*.55,.12,1.);`});
+/* шил: шууд харахад тунгалаг, хажуугаас ойлт ихтэй */
+const glassM=m=>mix_(m,'glass',{roughnessmap_fragment:`roughnessFactor=.03+.10*smoothstep(.5,.8,n31(vWq*5.));`,lights_fragment_end:`{float fz=pow(1.-saturate(abs(dot(geometry.normal,geometry.viewDir))),4.);float sp=dot(reflectedLight.indirectSpecular+reflectedLight.directSpecular,vec3(.33));diffuseColor.a=clamp(mix(.13,.72,fz)+sp*.8,0.,.92);}`});
 const add=(g,m,x,y,z,p)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);(p||scene).add(o);return o};
 const box=(w,h,d)=>new T.BoxGeometry(w,h,d);
 const amb=new T.HemisphereLight('#d6defa','#4a3524',.36);scene.add(amb);
@@ -517,7 +524,7 @@ floorM.onBeforeCompile=s=>{for(const k of['tR','tD','uM','uK','uP','tW','tN','uN
  s.fragmentShader=`uniform sampler2D tR,tD,tW,tN;uniform float uK,uP;uniform vec4 uNF;varying vec4 vR;varying vec3 vWp;float pm,wr;vec3 wn;vec3 s2l(vec3 c){return c*(c*(c*.305306011+.682171111)+.012522878);}
  `+s.fragmentShader.replace('#include <map_fragment>',`vec4 pt=mapTexelToLinear(texture2D(map,vUv));vec2 wu=vWp.xz/4.56;vec3 bs=s2l(vec3(${TW.map(v=>(v/255).toFixed(4)).join()})),wc=s2l(texture2D(tW,wu).rgb)/bs;
   wc=mix(wc,vec3(dot(wc,vec3(.333))),.0)*(1.+(dot(s2l(texture2D(tW,wu*.217+.31).rgb)/bs,vec3(.333))-1.)*.35);wc=1.+(wc-1.)*.8;
-  vec3 nr=texture2D(tN,wu).rgb;pm=smoothstep(.03,.16,distance(pt.rgb,bs));wn=vec3((nr.r-.502)*.55,1.,(nr.g-.502)*.55)*vec3(mix(1.,.55,pm),1.,mix(1.,.55,pm));wr=mix(.27,.13,pm)+(nr.b-.5)*mix(.22,.08,pm);
+  vec3 nr=texture2D(tN,wu).rgb;pm=smoothstep(.03,.16,distance(pt.rgb,bs));wn=vec3((nr.r-.502)*.55,1.,(nr.g-.502)*.55)*vec3(mix(1.,.55,pm),1.,mix(1.,.55,pm));{float u1=texture2D(tN,wu*.137+.37).b-.5,u2=texture2D(tN,wu*.41+.11).r-.5;wr=mix(.27,.13,pm)+(nr.b-.5)*mix(.22,.08,pm)+(u1*.30+u2*.22)*mix(1.,.55,pm);}
   diffuseColor.rgb*=pt.rgb*mix(wc*vec3(1.0,.715,.515),1.+(wc-1.)*.35,pm);`)
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(wr+.16+pm*.20,.22,1.);')
  .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(normalize(wn),0.)).xyz);')
@@ -623,12 +630,12 @@ function hoop(s){const g=new T.Group();scene.add(g);g.scale.x=s;const X=HX,bk=M(
  for(const z of[-.19,.19]){const l=add(new T.PlaneGeometry(1.3,.2),armL,X+1.33,3.565,z*1.02,g);if(z<0)l.rotation.y=PI;l.scale.x=s}
  A(box(.14,.8,1.0),gm,X+.53,RY+.42,0);
  // шилэн самбар
- add(box(.035,1.05,1.8),new T.MeshStandardMaterial({color:'#cfe6f5',transparent:true,opacity:.20,roughness:.04,metalness:.1,envMapIntensity:1.2,depthWrite:false}),X+.42,RY+.42,0,g);
+ add(box(.035,1.05,1.8),glassM(new T.MeshStandardMaterial({color:'#cfe6f5',transparent:true,opacity:.20,roughness:.04,metalness:.1,envMapIntensity:1.2,depthWrite:false})),X+.42,RY+.42,0,g);
  for(const[h,d,y,z]of[[.05,1.8,.92,0],[.05,1.8,-.08,0],[1.05,.05,.42,.88],[1.05,.05,.42,-.88],[.045,.6,.6,0],[.045,.6,.16,0],[.45,.045,.38,.28],[.45,.045,.38,-.28]])add(box(.045,h,d),wh,X+.42,RY+y,z,g);
  const pd=M('#101218',{roughness:.7});add(box(.09,.07,1.88),pd,X+.42,RY-.125,0,g);for(const z of[-.935,.935])add(box(.09,.42,.07),pd,X+.42,RY+.05,z,g);const rl=new T.MeshBasicMaterial({color:'#30080a'});g.redL=rl;for(const[h,d,y,z]of[[1.03,.018,.42,.918],[1.03,.018,.42,-.918],[.018,1.84,.952,0]])add(box(.05,h,d),rl,X+.43,RY+y,z,g);
  // 24 секундын самбар
  add(box(.05,.55,.06),gm,X+.6,RY+1.15,0,g);A(box(.2,.72,.98),bk,X+.6,RY+1.62,0);const cs=add(new T.PlaneGeometry(.9,.66),new T.MeshBasicMaterial({map:sct}),X+.495,RY+1.62,0,g);cs.rotation.y=-PI/2;cs.scale.x=s;
- const om=M('#f0561c',{roughness:.38,metalness:.35,emissive:'#4a1200'}),rim=A(new T.TorusGeometry(.225,.0135,10,40),om,X,RY,0);rim.rotation.x=PI/2;A(box(.17,.10,.20),om,X+.315,RY-.02,0);for(const z of[-.1,.1]){const q=add(box(.2,.014,.03),om,X+.24,RY-.03,z*1.25,g);q.rotation.y=z>0?.5:-.5}
+ const om=worn(M('#f0561c',{roughness:.34,metalness:.45,emissive:'#3c0e00'})),rim=A(new T.TorusGeometry(.225,.0135,10,40),om,X,RY,0);rim.rotation.x=PI/2;A(box(.17,.10,.20),om,X+.315,RY-.02,0);for(const z of[-.1,.1]){const q=add(box(.2,.014,.03),om,X+.24,RY-.03,z*1.25,g);q.rotation.y=z>0?.5:-.5}
  const net=new T.Object3D();g.add(net);refl(g);nets.push({o:net,t:0,s,g})}
 const padL=new T.MeshBasicMaterial({color:'#ffffff'}),armL=new T.MeshBasicMaterial({color:'#ffffff'}),ledM=new T.MeshBasicMaterial({color:'#ffffff'});
 function paintPads(){const t=cfg.teams[cfg.t[0]],w=(m,W,H,bg,f)=>{m.map?.dispose();m.map=tex(W,H,(g)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';f(g,W,H)});m.needsUpdate=true};
@@ -715,7 +722,7 @@ const ballTex=(()=>{const W=isTouch?512:1024,H=W/2,c=document.createElement('can
   for(let k=0;k<3;k++)A.data[i+k]=m[k]*n*(1-e)+K[k]*e;A.data[i+3]=255;const hh=60+p*90*(1-e)+(1-e)*70*Math.min(1,d/.05);D.data[i]=D.data[i+1]=D.data[i+2]=hh;D.data[i+3]=255}}
  g.putImageData(A,0,0);h.putImageData(D,0,0);const t=new T.CanvasTexture(c),u=new T.CanvasTexture(b);t.encoding=T.sRGBEncoding;t.anisotropy=u.anisotropy=8;t.wrapS=u.wrapS=T.RepeatWrapping;return[t,u]})();
 const ballO=new T.Group();scene.add(ballO);
-floorM.roughness=.34;sharp(add(new T.SphereGeometry(.122,48,32),new T.MeshStandardMaterial({map:ballTex[0],bumpMap:ballTex[1],bumpScale:.0022,roughness:.62,envMapIntensity:.75}),0,0,0,ballO));
+floorM.roughness=.34;sharp(add(new T.SphereGeometry(.122,48,32),mix_(new T.MeshStandardMaterial({map:ballTex[0],bumpMap:ballTex[1],bumpScale:.0022,roughness:.62,envMapIntensity:.85}),'ball',{map_fragment:`float bh=texture2D(bumpMap,vUv).x,ch=smoothstep(.36,.25,bh),wa=n31(vOq*22.)*.6+n31(vOq*55.)*.4;diffuseColor.rgb*=mix(1.,.80,smoothstep(.45,.75,wa)*(1.-ch));`,roughnessmap_fragment:`roughnessFactor=mix(mix(.70,.44,smoothstep(.40,.62,bh)),.30,ch)+(wa-.5)*.24;`}),0,0,0,ballO));
 
 /* ================= STREET ТАЛБАЙ (Сансар маягийн хороолол) ================= */
 const arenaO=scene.children.filter(o=>!o.isLight&&o!==ballO&&o!==ring&&!(o.type==='Object3D'&&!o.children.length));
@@ -740,13 +747,13 @@ function buildStreet(){if(stBuilt)return;stBuilt=true;const S_=street,rr=(()=>{l
   // элэгдсэн нарийн цагаан шугам
   on(()=>{g.lineWidth=.05;g.strokeStyle='rgba(214,226,228,.62)';const a=Math.asin(6.6/6.75);g.beginPath();g.moveTo(14.3,-6.6);g.lineTo(HX-6.75*Math.cos(a),-6.6);g.arc(HX,0,6.75,PI+a,PI-a,true);g.lineTo(14.3,6.6);g.stroke();g.beginPath();g.arc(8.15,0,1.85,PI/2,PI*1.5);g.stroke();g.beginPath();g.moveTo(14.3,-7.6);g.lineTo(14.3,-3.02);g.moveTo(14.3,3.02);g.lineTo(14.3,7.6);g.moveTo(14.3,-7.6);g.lineTo(X0+.5,-7.6);g.moveTo(14.3,7.6);g.lineTo(X0+.5,7.6);g.stroke()});
   g.globalCompositeOperation='source-atop';for(let i=0;i<900;i++){g.fillStyle='rgba(56,80,92,.20)';g.fillRect(rr()*W,rr()*H,k*(.02+rr()*.10),k*.02)}g.globalCompositeOperation='source-over'})});
- pln(W0,H0,cm,XM,0,0);street.fl=cm;street.fb=[X0,-Z0,W0,H0];
+ mix_(cm,'court',{map_fragment:`float cg=n31(vec3(vWq.xz*3.1,1.)),cf=n31(vec3(vWq.xz*140.,2.));float ck=1.-smoothstep(.003,.010,length(fwidth(vWq.xz)));vec2 cr=fract(vWq.xz/.034)-.5;float gr=max(smoothstep(.36,.46,abs(cr.x)),smoothstep(.36,.46,abs(cr.y)));diffuseColor.rgb*=(1.-.26*gr*ck)*(.93+.14*mix(.5,cf,ck));`,roughnessmap_fragment:`roughnessFactor=clamp(.60+(cg-.5)*.34+(cf-.5)*.12*ck+gr*ck*.2,.3,1.);`,normal_fragment_maps:`{vec2 cs=sign(cr)*smoothstep(vec2(.30),vec2(.40),abs(cr))*smoothstep(vec2(.50),vec2(.44),abs(cr));vec3 wn2=normalize(vec3(cs.x*.30*ck+(cf-.5)*.12*ck,1.,cs.y*.30*ck));normal=normalize((viewMatrix*vec4(wn2,0.)).xyz);}`});pln(W0,H0,cm,XM,0,0);street.fl=cm;street.fb=[X0,-Z0,W0,H0];
  // цагиргийн талын тоосгон зам, ягаан хашлага, цаана нь машины зогсоол
  const pave=(rx,ry,c)=>L('#fff',{map:tx(256,256,(g,W,H)=>{g.fillStyle=c;g.fillRect(0,0,W,H);for(let y=0;y<8;y++)for(let x=-1;x<5;x++){const o=(y%2)*32;g.fillStyle=`rgba(${rr()<.5?'20,26,28':'205,205,195'},${.04+rr()*.13})`;g.fillRect(x*64+o+1.5,y*32+1.5,61,29)}g.strokeStyle='rgba(18,24,26,.55)';g.lineWidth=2;for(let y=0;y<=8;y++){g.beginPath();g.moveTo(0,y*32);g.lineTo(W,y*32);g.stroke();for(let x=0;x<5;x++){const o=(y%2)*32;g.beginPath();g.moveTo(x*64+o,y*32);g.lineTo(x*64+o,y*32+32);g.stroke()}}},rx,ry)});
  pln(2.9,64,pave(2.2,48,'#6c7673'),X1+1.55,-.018,4);pln(9.5,80,pave(7,60,'#7b7a72'),25.2,-.022,6);A(box(.16,.14,H0+.6),L('#a22b44'),X1+.17,.05,0);
  pln(22,3.2,pave(16,2.4,'#6c7673'),X1-8,-.02,Z0+1.8);
  // хашаа: хос багана, тусдаа хүрээтэй 3 метрийн самбар, дунд нь хөндлөвч
- const gM=M('#1d5340',{roughness:.6,metalness:.1}),gD=M('#15382d',{roughness:.65,metalness:.1}),NT=tx(128,128,(g,W,H)=>{g.clearRect(0,0,W,H);g.lineCap='round';for(const[c,w,o]of[['#0c1f1a',9,2],['#7fa596',5,0]]){g.strokeStyle=c;g.lineWidth=w;for(const d of[1,-1])for(const q of[-W,0,W]){g.beginPath();g.moveTo((d>0?q:W-q)+o,0);g.lineTo((d>0?q+W:-q)+o,H);g.stroke()}}},1,1),nM=(w,h)=>{const t=NT.clone();t.needsUpdate=true;t.repeat.set(w/.125,h/.125);t.anisotropy=8;return new T.MeshLambertMaterial({color:'#4d7365',transparent:true,side:T.DoubleSide,alphaTest:.10,depthWrite:false,map:t})};
+ const gM=worn(M('#1d5340',{roughness:.5,metalness:.15}),.9),gD=M('#15382d',{roughness:.65,metalness:.1}),NT=tx(128,128,(g,W,H)=>{g.clearRect(0,0,W,H);g.lineCap='round';for(const[c,w,o]of[['#0c1f1a',9,2],['#7fa596',5,0]]){g.strokeStyle=c;g.lineWidth=w;for(const d of[1,-1])for(const q of[-W,0,W]){g.beginPath();g.moveTo((d>0?q:W-q)+o,0);g.lineTo((d>0?q+W:-q)+o,H);g.stroke()}}},1,1),nM=(w,h)=>{const t=NT.clone();t.needsUpdate=true;t.repeat.set(w/.125,h/.125);t.anisotropy=8;return new T.MeshLambertMaterial({color:'#4d7365',transparent:true,side:T.DoubleSide,alphaTest:.10,depthWrite:false,map:t})};
  const side=(len,x,z,ry,gate)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;S_.add(g);const P=[],Q=[],n=Math.round(len/2.95),w=len/n;const bar=(L_,a,b,c,sx,sy,sz)=>L_.push([a,b,c,sx,sy,sz]);
   for(let i=0;i<=n;i++){const a=-len/2+w*i;for(const d of i===0||i===n?[0]:[-.085,.085])bar(P,a+d,FH/2+.05,0,.085,FH+.1,.085);if(i&&i<n)for(const y of[.5,2.35,4.3])bar(P,a,y,0,.2,.07,.05)}
   for(let i=0;i<n;i++){const a=-len/2+w*i+.17,b=-len/2+w*(i+1)-.17,m=(a+b)/2,l=b-a,gt=gate===i;for(const[y0,y1]of gt?[[2.42,FH]]:[[.08,2.3],[2.42,FH]]){for(const y of[y0,y1])bar(Q,m,y,0,l,.05,.045);for(const e of[a,b])bar(Q,e,(y0+y1)/2,0,.05,y1-y0,.045)}
@@ -757,10 +764,10 @@ function buildStreet(){if(stBuilt)return;stBuilt=true;const S_=street,rr=(()=>{l
  // ry=-PI/2: уртын тэнхлэг нь +z. Хаалга цагиргийн баруун талд
  street.sd=[[side(W0,XM,-Z0,0),'z',-Z0,-1],[side(W0,XM,Z0,0),'z',Z0,1],[side(H0,X1,0,-PI/2,4),'x',X1,1],[side(H0,X0,0,PI/2),'x',X0,-1]];
  // цагираг: цагаан банзан самбар, ягаан хүрээ, саарал хөх багана, ташуу тулгуур
- {const g=new T.Group();S_.add(g);const st=M('#71899a',{roughness:.5,metalness:.25}),ad=(q,m,x,y,z)=>{const o=add(q,m,x,y,z,g);o.castShadow=true;return o},be=(x0,y0,x1,y1,w,z=0)=>{const l=hyp(x1-x0,y1-y0),o=ad(box(l,w,w*.8),st,(x0+x1)/2,(y0+y1)/2,z);o.rotation.z=Math.atan2(y1-y0,x1-x0);return o};
+ {const g=new T.Group();S_.add(g);const st=worn(M('#71899a',{roughness:.46,metalness:.35}),1.2),ad=(q,m,x,y,z)=>{const o=add(q,m,x,y,z,g);o.castShadow=true;return o},be=(x0,y0,x1,y1,w,z=0)=>{const l=hyp(x1-x0,y1-y0),o=ad(box(l,w,w*.8),st,(x0+x1)/2,(y0+y1)/2,z);o.rotation.z=Math.atan2(y1-y0,x1-x0);return o};
   ad(box(.2,3.42,.2),st,14.52,1.71,0);ad(box(.42,.03,.42),st,14.52,.02,0);be(14.55,3.36,HX+.42,3.36,.13);for(const z of[-.07,.07]){be(14.5,2.42,HX+.5,3.28,.075,z);be(14.5,2.86,HX+1.25,3.3,.05,z)}for(const y of[3.05,3.9])ad(box(.06,.07,1.3),st,HX+.46,y,0);be(HX+.46,3.0,HX+.46,3.95,.08);
   const bm=new T.MeshStandardMaterial({roughness:.8,envMapIntensity:.4,map:tx(768,448,(q,W,H)=>{for(let i=0;i<6;i++){q.fillStyle=['#e6e4e6','#dcdbdf','#edebea','#dfdee2','#e8e6e6','#d8d7dc'][i];q.fillRect(0,i*H/6,W,H/6);q.fillStyle='rgba(70,72,84,.6)';q.fillRect(0,i*H/6,W,2.4)}for(let i=0;i<420;i++){q.fillStyle=`rgba(96,92,100,${rr()*.13})`;q.fillRect(rr()*W,rr()*H,rr()*90,1.6)}for(const[x,y]of[[.2,.1],[.8,.1],[.2,.9],[.8,.9],[.5,.1]]){q.fillStyle='#6d6a72';q.beginPath();q.arc(x*W,y*H,3.4,0,7);q.fill()}q.strokeStyle='#cb2f52';q.lineWidth=26;q.strokeRect(13,13,W-26,H-26);q.lineWidth=17;q.strokeRect(W/2-126,H-242,252,186)})}),pl=M('#b9405c');ad(box(.05,1.05,1.8),[M('#85888c',{roughness:.9}),bm,pl,pl,pl,pl],HX+.41,RY+.42,0);
-  const rm=M('#a32a3a',{roughness:.45,metalness:.2}),r=ad(new T.TorusGeometry(.225,.018,8,28),rm,HX,RY,0);r.rotation.x=PI/2;ad(box(.18,.13,.22),rm,HX+.30,RY-.03,0);const o=new T.Object3D();g.add(o);const n={o,t:0,s:1,g,st:1};nets.push(n);mkNet(n)}
+  const rm=worn(M('#a32a3a',{roughness:.45,metalness:.3}),1.6),r=ad(new T.TorusGeometry(.225,.018,8,28),rm,HX,RY,0);r.rotation.x=PI/2;ad(box(.18,.13,.22),rm,HX+.30,RY-.03,0);const o=new T.Object3D();g.add(o);const n={o,t:0,s:1,g,st:1};nets.push(n);mkNet(n)}
  // тоосгон байр: нүүрэн тал нь +x, цонхны эгнээ 3.1 м, давхар 2.9 м
  const FL=2.9,CO=3.1,fac=(cols,fl,o)=>tx(Math.min(2048,cols*100),fl*94,(g,W,H)=>{const w=W/cols,h=H/fl;g.fillStyle=o.b;g.fillRect(0,0,W,H);for(let y=0;y<H;y+=4)for(let x=(y/4%2)*5;x<W;x+=10){g.fillStyle=`rgba(${rr()<.5?'104,58,42':'255,226,200'},${rr()*.15})`;g.fillRect(x,y,9.2,3.3)}g.fillStyle='rgba(60,34,28,.20)';for(let y=0;y<H;y+=4)g.fillRect(0,y+3.4,W,.7);
    for(let r=0;r<fl;r++)for(let c=0;c<cols;c++){const x=c*w,y=r*h,bl=c%5===3;const ww=bl?.0:(c%5===1?.30:.40)*w,wh=h*.50,px=x+(w-ww)/2,py=y+h*.24;if(bl)continue;g.fillStyle='rgba(40,24,20,.35)';g.fillRect(px-3,py-2,ww+6,wh+6);g.fillStyle='#e9ebe8';g.fillRect(px-1.5,py-1.5,ww+3,wh+3);const li=rr();const q=g.createLinearGradient(0,py,0,py+wh);q.addColorStop(0,li<.08?'#ffd894':o.g1);q.addColorStop(1,li<.08?'#d9994a':o.g2);g.fillStyle=q;g.fillRect(px,py,ww,wh);g.fillStyle='#e9ebe8';g.fillRect(px+ww*.52,py,2.4,wh);g.fillRect(px+ww*.52,py+wh*.32,ww*.48,2);g.fillStyle='rgba(30,30,34,.30)';if(rr()<.5)g.fillRect(px,py,ww*.5,wh*(.2+rr()*.5));if(r===fl-1){g.strokeStyle='#22282a';g.lineWidth=1.4;for(let b=0;b<6;b++){g.beginPath();g.moveTo(px+ww*b/5,py);g.lineTo(px+ww*b/5,py+wh);g.stroke()}}g.fillStyle='rgba(235,225,212,.75)';g.fillRect(px-4,py+wh+2,ww+8,3)}
